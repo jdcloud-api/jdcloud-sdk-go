@@ -40,7 +40,7 @@ func NewCmpClient(credential *core.Credential) *CmpClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "cmp",
-            Revision:    "0.2.12",
+            Revision:    "0.2.15",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
