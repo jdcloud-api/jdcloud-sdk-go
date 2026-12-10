@@ -60,6 +60,9 @@ type CreateHpcNodeGroupRequest struct {
 
     /* 异构节点组关联的资源标签 (Optional) */
     Tags []kubernetes.Tag `json:"tags"`
+
+    /* 异构节点组的网络配置 (Optional) */
+    NodeGroupNetwork *kubernetes.NodeGroupNetworkSpec `json:"nodeGroupNetwork"`
 }
 
 /*
@@ -107,6 +110,7 @@ func NewCreateHpcNodeGroupRequest(
  * param hpcClusterId: 实例物理集群Id (Optional)
  * param resourceGroupId: 节点组关联的资源组ID，不传为默认资源组 (Optional)
  * param tags: 异构节点组关联的资源标签 (Optional)
+ * param nodeGroupNetwork: 异构节点组的网络配置 (Optional)
  */
 func NewCreateHpcNodeGroupRequestWithAllParams(
     regionId string,
@@ -121,6 +125,7 @@ func NewCreateHpcNodeGroupRequestWithAllParams(
     hpcClusterId *string,
     resourceGroupId *string,
     tags []kubernetes.Tag,
+    nodeGroupNetwork *kubernetes.NodeGroupNetworkSpec,
 ) *CreateHpcNodeGroupRequest {
 
     return &CreateHpcNodeGroupRequest{
@@ -142,6 +147,7 @@ func NewCreateHpcNodeGroupRequestWithAllParams(
         HpcClusterId: hpcClusterId,
         ResourceGroupId: resourceGroupId,
         Tags: tags,
+        NodeGroupNetwork: nodeGroupNetwork,
     }
 }
 
@@ -205,6 +211,10 @@ func (r *CreateHpcNodeGroupRequest) SetResourceGroupId(resourceGroupId string) {
 /* param tags: 异构节点组关联的资源标签(Optional) */
 func (r *CreateHpcNodeGroupRequest) SetTags(tags []kubernetes.Tag) {
     r.Tags = tags
+}
+/* param nodeGroupNetwork: 异构节点组的网络配置(Optional) */
+func (r *CreateHpcNodeGroupRequest) SetNodeGroupNetwork(nodeGroupNetwork *kubernetes.NodeGroupNetworkSpec) {
+    r.NodeGroupNetwork = nodeGroupNetwork
 }
 
 

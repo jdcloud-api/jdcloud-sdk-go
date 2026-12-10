@@ -58,7 +58,7 @@ type CreateClusterRequest struct {
     /* 云主机节点组 (Optional) */
     NodeGroup *kubernetes.NodeGroupSpec `json:"nodeGroup"`
 
-    /* 异构节点组，仅授信网卡模式支持创建(isCreditNic=true) (Optional) */
+    /* 异构节点组，仅授信网卡模式支持创建(isCreditNic=true),不支持同时创建hpcNodeGroup和nodeGroup (Optional) */
     HpcNodeGroup *kubernetes.HpcNodeGroupSpec `json:"hpcNodeGroup"`
 
     /* 用户的AccessKey，插件调用open-api时的认证凭证(已废弃) (Optional) */
@@ -124,7 +124,7 @@ func NewCreateClusterRequest(
  * param isCreditNic: 是否开启授信网卡网络模式 (Optional)
  * param azs: 集群所在的az,边缘集群必填，中心可用区不填默认随机 (Optional)
  * param nodeGroup: 云主机节点组 (Optional)
- * param hpcNodeGroup: 异构节点组，仅授信网卡模式支持创建(isCreditNic=true) (Optional)
+ * param hpcNodeGroup: 异构节点组，仅授信网卡模式支持创建(isCreditNic=true),不支持同时创建hpcNodeGroup和nodeGroup (Optional)
  * param accessKey: 用户的AccessKey，插件调用open-api时的认证凭证(已废弃) (Optional)
  * param secretKey: 用户的SecretKey，插件调用open-api时的认证凭证(已废弃) (Optional)
  * param addonsConfig: 集群组件配置 (Optional)
@@ -247,7 +247,7 @@ func (r *CreateClusterRequest) SetAzs(azs []string) {
 func (r *CreateClusterRequest) SetNodeGroup(nodeGroup *kubernetes.NodeGroupSpec) {
     r.NodeGroup = nodeGroup
 }
-/* param hpcNodeGroup: 异构节点组，仅授信网卡模式支持创建(isCreditNic=true)(Optional) */
+/* param hpcNodeGroup: 异构节点组，仅授信网卡模式支持创建(isCreditNic=true),不支持同时创建hpcNodeGroup和nodeGroup(Optional) */
 func (r *CreateClusterRequest) SetHpcNodeGroup(hpcNodeGroup *kubernetes.HpcNodeGroupSpec) {
     r.HpcNodeGroup = hpcNodeGroup
 }

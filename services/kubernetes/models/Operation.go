@@ -22,7 +22,7 @@ type Operation struct {
     /* 操作 ID (Optional) */
     OperationId string `json:"operationId"`
 
-    /* 操作类型，例如 cluster_create、nodegroup_create、scale_out、scale_in (Optional) */
+    /* 操作类型，例如 cluster_create、nodegroup_create、scale_out、scale_in、node_reset (Optional) */
     OperationType string `json:"operationType"`
 
     /* 操作状态，例如 pending、running、completed、failed、cancelled (Optional) */
