@@ -40,6 +40,12 @@ stopped：不自动开机，包括失败后的兜底开机，并跳过原有runn
  (Optional) */
     TargetState *string `json:"targetState"`
 
+    /* 可选的处置模式。
+云主机实例缺省使用Recover走备机恢复，传Repair时走本地维修。
+异构实例传入该参数时忽略，目前仅支持Repair本地维修。
+ (Optional) */
+    Mode *string `json:"mode"`
+
     /* 资源ID，支持i-前缀的VM云主机实例和hpc-前缀的异构计算实例。  */
     ResourceId string `json:"resourceId"`
 
@@ -99,6 +105,10 @@ running：按开机意图执行，开机条件、调用、轮询及失败处理�
 stopped：不自动开机，包括失败后的兜底开机，并跳过原有running检查；不会主动关闭已运行的实例。
 本参数只控制恢复后的自动开机行为，不改变恢复成功判定。
  (Optional)
+ * param mode: 可选的处置模式。
+云主机实例缺省使用Recover走备机恢复，传Repair时走本地维修。
+异构实例传入该参数时忽略，目前仅支持Repair本地维修。
+ (Optional)
  * param resourceId: 资源ID，支持i-前缀的VM云主机实例和hpc-前缀的异构计算实例。 (Required)
  * param description: 故障描述，最长256个字符；必填且不能仅包含空白字符。
  (Optional)
@@ -118,6 +128,7 @@ func NewCreateCustomEventsOnResourceRequestWithAllParams(
     regionId string,
     clientToken *string,
     targetState *string,
+    mode *string,
     resourceId string,
     description *string,
     reproductionCommand *string,
@@ -135,6 +146,7 @@ func NewCreateCustomEventsOnResourceRequestWithAllParams(
         RegionId: regionId,
         ClientToken: clientToken,
         TargetState: targetState,
+        Mode: mode,
         ResourceId: resourceId,
         Description: description,
         ReproductionCommand: reproductionCommand,
@@ -174,6 +186,13 @@ stopped：不自动开机，包括失败后的兜底开机，并跳过原有runn
 (Optional) */
 func (r *CreateCustomEventsOnResourceRequest) SetTargetState(targetState string) {
     r.TargetState = &targetState
+}
+/* param mode: 可选的处置模式。
+云主机实例缺省使用Recover走备机恢复，传Repair时走本地维修。
+异构实例传入该参数时忽略，目前仅支持Repair本地维修。
+(Optional) */
+func (r *CreateCustomEventsOnResourceRequest) SetMode(mode string) {
+    r.Mode = &mode
 }
 /* param resourceId: 资源ID，支持i-前缀的VM云主机实例和hpc-前缀的异构计算实例。(Required) */
 func (r *CreateCustomEventsOnResourceRequest) SetResourceId(resourceId string) {

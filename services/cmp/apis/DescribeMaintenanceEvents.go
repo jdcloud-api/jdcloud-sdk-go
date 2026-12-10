@@ -56,6 +56,12 @@ type DescribeMaintenanceEventsRequest struct {
  (Optional) */
     Sort *string `json:"sort"`
 
+    /* 创建事件时使用的幂等标识，最多64个字符，按该值精确匹配自定义运维事件。
+仅 eventType 为 Maintenance 或 HpcEvacuate 时生效；其他事件类型传入时返回空列表。
+与 filters 同时传入时取交集。
+ (Optional) */
+    ClientToken *string `json:"clientToken"`
+
     /* <b>filters 中支持使用以下关键字进行过滤</b>
 `eventId`: 运维事件ID，精确匹配，支持多个。
 `resourceId`: 资源ID，精确匹配，支持多个。
@@ -111,6 +117,10 @@ func NewDescribeMaintenanceEventsRequest(
 - desc: 降序
 - asc: 升序
  (Optional)
+ * param clientToken: 创建事件时使用的幂等标识，最多64个字符，按该值精确匹配自定义运维事件。
+仅 eventType 为 Maintenance 或 HpcEvacuate 时生效；其他事件类型传入时返回空列表。
+与 filters 同时传入时取交集。
+ (Optional)
  * param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `eventId`: 运维事件ID，精确匹配，支持多个。
 `resourceId`: 资源ID，精确匹配，支持多个。
@@ -124,6 +134,7 @@ func NewDescribeMaintenanceEventsRequestWithAllParams(
     eventType string,
     order *string,
     sort *string,
+    clientToken *string,
     filters []common.Filter,
 ) *DescribeMaintenanceEventsRequest {
 
@@ -140,6 +151,7 @@ func NewDescribeMaintenanceEventsRequestWithAllParams(
         EventType: eventType,
         Order: order,
         Sort: sort,
+        ClientToken: clientToken,
         Filters: filters,
     }
 }
@@ -192,6 +204,13 @@ func (r *DescribeMaintenanceEventsRequest) SetOrder(order string) {
 (Optional) */
 func (r *DescribeMaintenanceEventsRequest) SetSort(sort string) {
     r.Sort = &sort
+}
+/* param clientToken: 创建事件时使用的幂等标识，最多64个字符，按该值精确匹配自定义运维事件。
+仅 eventType 为 Maintenance 或 HpcEvacuate 时生效；其他事件类型传入时返回空列表。
+与 filters 同时传入时取交集。
+(Optional) */
+func (r *DescribeMaintenanceEventsRequest) SetClientToken(clientToken string) {
+    r.ClientToken = &clientToken
 }
 /* param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `eventId`: 运维事件ID，精确匹配，支持多个。
