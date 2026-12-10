@@ -36,7 +36,7 @@ type ImportInstancesToHpcNodeGroupRequest struct {
     /* 导入异构实例密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters) (Optional) */
     Password *string `json:"password"`
 
-    /* SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。 (Optional) */
+    /* SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个 (Optional) */
     KeyNames []string `json:"keyNames"`
 }
 
@@ -71,7 +71,7 @@ func NewImportInstancesToHpcNodeGroupRequest(
  * param nodeGroupId: 工作节点组 ID (Required)
  * param instances: 异构实例id列表 (Required)
  * param password: 导入异构实例密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters) (Optional)
- * param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。 (Optional)
+ * param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个 (Optional)
  */
 func NewImportInstancesToHpcNodeGroupRequestWithAllParams(
     regionId string,
@@ -125,7 +125,7 @@ func (r *ImportInstancesToHpcNodeGroupRequest) SetInstances(instances []string) 
 func (r *ImportInstancesToHpcNodeGroupRequest) SetPassword(password string) {
     r.Password = &password
 }
-/* param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。(Optional) */
+/* param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个(Optional) */
 func (r *ImportInstancesToHpcNodeGroupRequest) SetKeyNames(keyNames []string) {
     r.KeyNames = keyNames
 }

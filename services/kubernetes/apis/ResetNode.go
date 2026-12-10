@@ -194,4 +194,6 @@ type ResetNodeResponse struct {
 }
 
 type ResetNodeResult struct {
+    OperationId string `json:"operationId"`
+    RecoverClientToken string `json:"recoverClientToken"`
 }

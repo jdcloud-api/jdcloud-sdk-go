@@ -33,10 +33,10 @@ type ImportInstancesToNodeGroupRequest struct {
     /* 云主机实例id列表  */
     Instances []string `json:"instances"`
 
-    /* 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters)  */
-    Password string `json:"password"`
+    /* 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters) (Optional) */
+    Password *string `json:"password"`
 
-    /* SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。 (Optional) */
+    /* SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个 (Optional) */
     KeyNames []string `json:"keyNames"`
 }
 
@@ -44,7 +44,6 @@ type ImportInstancesToNodeGroupRequest struct {
  * param regionId: 地域 ID (Required)
  * param nodeGroupId: 工作节点组 ID (Required)
  * param instances: 云主机实例id列表 (Required)
- * param password: 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters) (Required)
  *
  * @Deprecated, not compatible when mandatory parameters changed
  */
@@ -52,7 +51,6 @@ func NewImportInstancesToNodeGroupRequest(
     regionId string,
     nodeGroupId string,
     instances []string,
-    password string,
 ) *ImportInstancesToNodeGroupRequest {
 
 	return &ImportInstancesToNodeGroupRequest{
@@ -65,7 +63,6 @@ func NewImportInstancesToNodeGroupRequest(
         RegionId: regionId,
         NodeGroupId: nodeGroupId,
         Instances: instances,
-        Password: password,
 	}
 }
 
@@ -73,14 +70,14 @@ func NewImportInstancesToNodeGroupRequest(
  * param regionId: 地域 ID (Required)
  * param nodeGroupId: 工作节点组 ID (Required)
  * param instances: 云主机实例id列表 (Required)
- * param password: 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters) (Required)
- * param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。 (Optional)
+ * param password: 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters) (Optional)
+ * param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个 (Optional)
  */
 func NewImportInstancesToNodeGroupRequestWithAllParams(
     regionId string,
     nodeGroupId string,
     instances []string,
-    password string,
+    password *string,
     keyNames []string,
 ) *ImportInstancesToNodeGroupRequest {
 
@@ -124,11 +121,11 @@ func (r *ImportInstancesToNodeGroupRequest) SetNodeGroupId(nodeGroupId string) {
 func (r *ImportInstancesToNodeGroupRequest) SetInstances(instances []string) {
     r.Instances = instances
 }
-/* param password: 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters)(Required) */
+/* param password: 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters)(Optional) */
 func (r *ImportInstancesToNodeGroupRequest) SetPassword(password string) {
-    r.Password = password
+    r.Password = &password
 }
-/* param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。(Optional) */
+/* param keyNames: SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个(Optional) */
 func (r *ImportInstancesToNodeGroupRequest) SetKeyNames(keyNames []string) {
     r.KeyNames = keyNames
 }

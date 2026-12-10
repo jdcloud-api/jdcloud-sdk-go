@@ -40,7 +40,7 @@ func NewKubernetesClient(credential *core.Credential) *KubernetesClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "kubernetes",
-            Revision:    "1.4.17",
+            Revision:    "1.4.18",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
@@ -633,7 +633,9 @@ func (c *KubernetesClient) DescribeServerlessClusters(request *kubernetes.Descri
     return jdResp, err
 }
 
-/* 查询集群创建、节点组创建和扩缩容操作的业务过程 */
+/* 查询集群创建、节点组创建、扩缩容和节点重置操作的业务过程。对于 node_reset，仅展示实际执行的 JKE 步骤，不展示 CMP 内部进度。
+JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示迁移结果未知，需先人工对账，不可直接重试。
+ */
 func (c *KubernetesClient) DescribeOperation(request *kubernetes.DescribeOperationRequest) (*kubernetes.DescribeOperationResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")

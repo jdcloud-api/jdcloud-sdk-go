@@ -30,4 +30,13 @@ type NodeChargeConfig struct {
 
     /* 是否自动续费 (Optional) */
     AutoRenew bool `json:"autoRenew"`
+
+    /* chargeMode=prepaid_by_duration 时有效。true 表示包销，false 表示普通包年包月（非包销），默认值为false。 (Optional) */
+    IsCommitment bool `json:"isCommitment"`
+
+    /*  (Optional) */
+    ChargeStatus string `json:"chargeStatus"`
+
+    /* 过期时间，预付费资源的到期时间，遵循ISO8601标准，使用UTC时间，格式为：YYYY-MM-DDTHH:mm:ssZ，后付费资源此字段内容为空 (Optional) */
+    ChargeExpiredTime string `json:"chargeExpiredTime"`
 }
