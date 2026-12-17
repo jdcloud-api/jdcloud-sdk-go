@@ -22,7 +22,7 @@ type Filter struct {
     /* 过滤键  */
     Name string `json:"name"`
 
-    /* 过滤操作符，支持eq (Optional) */
+    /* 过滤操作符，默认 eq；具体过滤键支持精确或模糊匹配以各接口说明为准 (Optional) */
     Operator *string `json:"operator"`
 
     /* 过滤值 (Optional) */

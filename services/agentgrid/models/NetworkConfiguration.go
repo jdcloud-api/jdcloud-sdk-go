@@ -24,4 +24,7 @@ type NetworkConfiguration struct {
 
     /* 是否具备在沙盒环境执行能力 (Optional) */
     EnableSandbox *bool `json:"enableSandbox"`
+
+    /* 当前 Runtime 版本额外允许访问的目标网段，适用于所有网络模式。每项为 IPv4 CIDR，例如 192.0.2.0/24 或 2001:db8::/64。创建时可省略。更新时，省略此字段会继承原列表，传入非空列表会替换原列表，传入空数组 [] 会清空自定义网段。 (Optional) */
+    EgressCidrs []string `json:"egressCidrs"`
 }

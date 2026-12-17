@@ -66,7 +66,9 @@ type UpdateRuntimeRequest struct {
  (Optional) */
     Envs []agentgrid.EnvConfiguration `json:"envs"`
 
-    /* Runtime 文件系统配置。不传该参数时，保留当前生效版本中的文件系统配置；传入该参数时，将用本次配置替换新版本中的文件系统配置，最多支持配置 5 个文件系统。 (Optional) */
+    /* 省略 fileSystemConfiguration 时，新版本继承当前生效版本的文件系统配置，包括 CFS 子目录。
+传入时整体替换文件系统配置，OSS 和 CFS 访问点合计最多 5 个。对本次传入的每个 CFS 访问点，path 指定已有的卷内目录，省略、传空字符串或传 / 时挂载卷根。
+ (Optional) */
     FileSystemConfiguration *agentgrid.FileSystemConfiguration `json:"fileSystemConfiguration"`
 
     /* Runtime 只读镜像卷配置，最多 1 个，数组元素不能为 null。不传或传 null 时继承当前生效版本；传空数组 [] 时清空新版本的镜像卷；传非空数组时整体替换。 (Optional) */
@@ -122,7 +124,9 @@ func NewUpdateRuntimeRequest(
 本次调用后，环境变量不能超过50组
 `key` 长度上限为 256 个字符。
  (Optional)
- * param fileSystemConfiguration: Runtime 文件系统配置。不传该参数时，保留当前生效版本中的文件系统配置；传入该参数时，将用本次配置替换新版本中的文件系统配置，最多支持配置 5 个文件系统。 (Optional)
+ * param fileSystemConfiguration: 省略 fileSystemConfiguration 时，新版本继承当前生效版本的文件系统配置，包括 CFS 子目录。
+传入时整体替换文件系统配置，OSS 和 CFS 访问点合计最多 5 个。对本次传入的每个 CFS 访问点，path 指定已有的卷内目录，省略、传空字符串或传 / 时挂载卷根。
+ (Optional)
  * param imageVolumes: Runtime 只读镜像卷配置，最多 1 个，数组元素不能为 null。不传或传 null 时继承当前生效版本；传空数组 [] 时清空新版本的镜像卷；传非空数组时整体替换。 (Optional)
  * param lifecycleConfiguration: Runtime 生命周期配置。不传时继承当前生效版本的配置。 (Optional)
  * param logConfiguration: Runtime 云日志投递配置。不传时继承当前生效版本的配置；传入 enabled=false 时关闭；传入 enabled=true 时完整覆盖。 (Optional)
@@ -235,7 +239,9 @@ func (r *UpdateRuntimeRequest) SetRoleName(roleName string) {
 func (r *UpdateRuntimeRequest) SetEnvs(envs []agentgrid.EnvConfiguration) {
     r.Envs = envs
 }
-/* param fileSystemConfiguration: Runtime 文件系统配置。不传该参数时，保留当前生效版本中的文件系统配置；传入该参数时，将用本次配置替换新版本中的文件系统配置，最多支持配置 5 个文件系统。(Optional) */
+/* param fileSystemConfiguration: 省略 fileSystemConfiguration 时，新版本继承当前生效版本的文件系统配置，包括 CFS 子目录。
+传入时整体替换文件系统配置，OSS 和 CFS 访问点合计最多 5 个。对本次传入的每个 CFS 访问点，path 指定已有的卷内目录，省略、传空字符串或传 / 时挂载卷根。
+(Optional) */
 func (r *UpdateRuntimeRequest) SetFileSystemConfiguration(fileSystemConfiguration *agentgrid.FileSystemConfiguration) {
     r.FileSystemConfiguration = fileSystemConfiguration
 }

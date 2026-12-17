@@ -64,7 +64,7 @@ type CreateRuntimeRequest struct {
     /* Runtime 环境变量配置，最多 50 组。 (Optional) */
     Envs []agentgrid.EnvConfiguration `json:"envs"`
 
-    /* Runtime 文件系统配置，最多支持配置 5 个文件系统。 (Optional) */
+    /* Runtime 文件系统配置，OSS 和 CFS 访问点合计最多 5 个。cfsAccessPoints[].path 指定要挂载的已有 CFS 子目录，省略或传 / 时挂载整个文件系统。 (Optional) */
     FileSystemConfiguration *agentgrid.FileSystemConfiguration `json:"fileSystemConfiguration"`
 
     /* Runtime 只读镜像卷配置，最多 1 个，数组元素不能为 null。不传、传 null 或空数组表示不配置镜像卷。 (Optional) */
@@ -129,7 +129,7 @@ func NewCreateRuntimeRequest(
  * param networkConfiguration: Runtime 网络配置。 (Required)
  * param roleName: 绑定 IAM 服务角色名。 (Optional)
  * param envs: Runtime 环境变量配置，最多 50 组。 (Optional)
- * param fileSystemConfiguration: Runtime 文件系统配置，最多支持配置 5 个文件系统。 (Optional)
+ * param fileSystemConfiguration: Runtime 文件系统配置，OSS 和 CFS 访问点合计最多 5 个。cfsAccessPoints[].path 指定要挂载的已有 CFS 子目录，省略或传 / 时挂载整个文件系统。 (Optional)
  * param imageVolumes: Runtime 只读镜像卷配置，最多 1 个，数组元素不能为 null。不传、传 null 或空数组表示不配置镜像卷。 (Optional)
  * param tags: Runtime 用户标签配置。 (Optional)
  * param resourceGroupId: Runtime 所属资源组 ID；不指定时使用默认资源组。 (Optional)
@@ -252,7 +252,7 @@ func (r *CreateRuntimeRequest) SetRoleName(roleName string) {
 func (r *CreateRuntimeRequest) SetEnvs(envs []agentgrid.EnvConfiguration) {
     r.Envs = envs
 }
-/* param fileSystemConfiguration: Runtime 文件系统配置，最多支持配置 5 个文件系统。(Optional) */
+/* param fileSystemConfiguration: Runtime 文件系统配置，OSS 和 CFS 访问点合计最多 5 个。cfsAccessPoints[].path 指定要挂载的已有 CFS 子目录，省略或传 / 时挂载整个文件系统。(Optional) */
 func (r *CreateRuntimeRequest) SetFileSystemConfiguration(fileSystemConfiguration *agentgrid.FileSystemConfiguration) {
     r.FileSystemConfiguration = fileSystemConfiguration
 }
