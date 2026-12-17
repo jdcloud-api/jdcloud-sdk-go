@@ -22,6 +22,9 @@ type CfsAccessPointView struct {
     /* CFS 文件系统 ID (Optional) */
     FileSystemId string `json:"fileSystemId"`
 
+    /* 此版本挂载的 CFS 卷内子目录，以 / 开头，例如 /teams/a。挂载卷根时省略此字段。 (Optional) */
+    Path string `json:"path"`
+
     /* 挂载在 Runtime 内的路径 (Optional) */
     MountPath string `json:"mountPath"`
 

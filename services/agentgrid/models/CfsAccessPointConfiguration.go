@@ -22,6 +22,13 @@ type CfsAccessPointConfiguration struct {
     /* CFS 文件系统 ID。长度不能超过 64 个字符，必须以字母或数字开头，仅支持字母、数字、点号（.）、下划线（_）、冒号（:）和连字符（-）。同一个 Runtime 中不能重复配置相同的文件系统 ID。  */
     FileSystemId string `json:"fileSystemId"`
 
+    /* 只填写相对于 CFS 卷根的目录。
+例如，要把卷内已有的 `team-a` 目录挂到 Runtime 的 `/mnt/data`，填写 `path="/team-a"`、`mountPath="/mnt/data"`。
+请提前在 CFS 中创建子目录。路径开头和末尾的单个斜杠可省略。省略 `path`、传空字符串或传 `/` 时挂载整个文件系统。
+路径中不能含有 `.` 或 `..` 目录段、连续斜杠、反斜杠或控制字符。服务端拼接后的路径最多 512 个字符。
+ (Optional) */
+    Path *string `json:"path"`
+
     /* 挂载在 Runtime 内的路径。必须位于 /mnt 的子目录下，不能直接使用 /mnt；所有 OSS、CFS 和镜像卷挂载点不能相同，也不能互为父子路径。  */
     MountPath string `json:"mountPath"`
 

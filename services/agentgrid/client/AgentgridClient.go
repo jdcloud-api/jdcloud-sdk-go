@@ -40,7 +40,7 @@ func NewAgentgridClient(credential *core.Credential) *AgentgridClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "agentgrid",
-            Revision:    "1.0.6",
+            Revision:    "1.0.22",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
@@ -62,6 +62,7 @@ func (c *AgentgridClient) DisableLogger() {
 ## 接口说明
 - 每个版本的 `state` 可选值为：`pending`、`creating`、`running`、`failed`、`deleted`。
 - 每个版本分别返回其资源配置；未记录规格时不返回 `resource`。
+- 每项版本视图的 `fileSystem.cfsAccessPoints[].path` 返回该版本挂载的 CFS 子目录。挂载卷根的访问点省略该字段。
 - 建议在创建 Runtime 或更新 Runtime 后，通过本接口确认版本是否已进入 `running`。
  */
 func (c *AgentgridClient) DescribeRuntimeVersions(request *agentgrid.DescribeRuntimeVersionsRequest) (*agentgrid.DescribeRuntimeVersionsResponse, error) {
@@ -74,6 +75,763 @@ func (c *AgentgridClient) DescribeRuntimeVersions(request *agentgrid.DescribeRun
     }
 
     jdResp := &agentgrid.DescribeRuntimeVersionsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 将指定版本设置为 Runtime 的生效版本。
+
+## 接口说明
+- 调用前建议先通过“查询 Runtime 的版本列表”确认目标版本 `state=running`。
+- 切换成功后，后续未显式指定版本的 Runtime 调用将默认命中该生效版本。
+ */
+func (c *AgentgridClient) ModifyRuntimeVersion(request *agentgrid.ModifyRuntimeVersionRequest) (*agentgrid.ModifyRuntimeVersionResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.ModifyRuntimeVersionResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询 Runtime 列表，默认返回当前生效版本的信息。
+
+## 接口说明
+- 支持分页、条件过滤、标签过滤与资源组过滤。
+- 返回结果包含 Runtime 的用户标签、资源组 ID 和当前版本资源配置。
+- 挂载 CFS 子目录时，`versionView.fileSystem.cfsAccessPoints[].path` 返回卷内目录。挂载卷根时省略该字段。
+- Runtime 状态包括：`pending`、`creating`、`running`、`updating`、`failed`、`deleted`。
+- 返回结果中的 `state` 表示 Runtime 当前整体状态；`versionView.state` 表示本次返回版本的状态。
+ */
+func (c *AgentgridClient) DescribeRuntimes(request *agentgrid.DescribeRuntimesRequest) (*agentgrid.DescribeRuntimesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeRuntimesResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Browser Tool 的详细信息。
+ */
+func (c *AgentgridClient) DescribeBrowserTool(request *agentgrid.DescribeBrowserToolRequest) (*agentgrid.DescribeBrowserToolResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeBrowserToolResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 修改有效 API Key 的用途名称。已失效的密钥不可修改。 */
+func (c *AgentgridClient) UpdateApiKey(request *agentgrid.UpdateApiKeyRequest) (*agentgrid.UpdateApiKeyResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.UpdateApiKeyResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Sandbox 的生命周期状态、当前配置和访问地址。pending 为等待创建，creating 为启动及就绪检查中，running 为完成初始化并首次通过就绪检查，deleting 为终止清理中，failed 为创建失败、就绪超时或不可恢复的运行故障。envdVersion、envdAccessToken、domain 仅 E2B 类型返回；trafficAccessToken 可由普通及 E2B 类型返回。请妥善保管令牌，列表查询不返回连接凭据。 */
+func (c *AgentgridClient) DescribeSandbox(request *agentgrid.DescribeSandboxRequest) (*agentgrid.DescribeSandboxResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeSandboxResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 按 apiKeyId 查询当前签名账户在当前地域的一把密钥，返回 apiKeyId 和完整 apiKey。已失效的密钥仍可查询。 */
+func (c *AgentgridClient) DescribeApiKey(request *agentgrid.DescribeApiKeyRequest) (*agentgrid.DescribeApiKeyResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeApiKeyResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 为指定 Runtime 创建 Endpoint 访问地址。
+
+## 接口说明
+- 调用成功后将返回该 Runtime 的公网与私网访问地址。
+- Endpoint 地址可用于后续 Runtime 的调用与接入配置。
+ */
+func (c *AgentgridClient) CreateRuntimeEndpoint(request *agentgrid.CreateRuntimeEndpointRequest) (*agentgrid.CreateRuntimeEndpointResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateRuntimeEndpointResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 删除指定 Runtime 的 Endpoint 配置。
+ */
+func (c *AgentgridClient) DeleteRuntimeEndpoint(request *agentgrid.DeleteRuntimeEndpointRequest) (*agentgrid.DeleteRuntimeEndpointResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DeleteRuntimeEndpointResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 设置运行中 Sandbox 的剩余存活时间，可以延长或缩短。例如 timeout=600 表示从本次调用起再运行 10 分钟。
+更新后仍是同一个 Sandbox；新的到期时间可在查询结果中查看。
+ */
+func (c *AgentgridClient) SetSandboxTimeout(request *agentgrid.SetSandboxTimeoutRequest) (*agentgrid.SetSandboxTimeoutResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.SetSandboxTimeoutResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 删除模板及其全部 Build 记录（含处于 waiting 状态、尚未提交镜像的 buildId）。支持按 templateId 定位；使用 X-API-Key 鉴权或同时传入 teamId 时，也支持按模板精确名称定位。若模板有处于 pending 或 preheating 状态的在途预热任务，本次删除返回冲突。 */
+func (c *AgentgridClient) DeleteTemplate(request *agentgrid.DeleteTemplateRequest) (*agentgrid.DeleteTemplateResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DeleteTemplateResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 创建一个 Runtime 资源，并生成首个 Runtime 版本。
+
+## 接口说明
+- 支持通过 `clientToken` 保证请求幂等性。
+- 创建时需提供制品、鉴权方式、网络等核心配置信息。
+- 镜像制品的 `imageUrl` 必填；可选的 `command`、`args` 分别覆盖镜像的 ENTRYPOINT、CMD，`port` 声明镜像内服务实际监听的端口（1～65535）。不填写这些可选项时沿用镜像默认启动方式和协议默认端口。
+- 可通过 `imageVolumes` 配置最多 1 个只读镜像卷，挂载路径必须位于 `/mnt` 的子目录下，且不能与 OSS 或 CFS 挂载点重叠。
+- 支持在创建时指定用户标签和资源组；标签或资源组参数会在创建前进行合法性校验，并在 Runtime 创建成功后绑定到资源。
+- Runtime 状态包括：`pending`（已受理，等待资源准备）、`creating`（创建中）、`running`（可正常调用）、`updating`（版本或配置更新中）、`failed`（处理失败）、`deleted`（已删除，不可继续使用）。
+- Runtime Version 状态包括：`pending`（已受理，等待资源准备）、`creating`（创建中）、`running`（可正常使用）、`failed`（处理失败）、`deleted`（已删除）。
+- 本接口为异步接口，请求受理成功后会返回 `requestId`、`runtimeId` 和初始 `runtimeVersion`。创建初期，Runtime 与首个 Runtime Version 通常先处于 `pending`，随后进入 `creating`，最终进入 `running` 或 `failed`。
+- 建议在创建成功后，通过“查询 Runtime 详情”或“查询 Runtime 版本列表”轮询状态；当 `state=running` 且 `versionView.state=running` 后，再进行调用或版本相关操作。
+ */
+func (c *AgentgridClient) CreateRuntime(request *agentgrid.CreateRuntimeRequest) (*agentgrid.CreateRuntimeResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateRuntimeResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 在签名账户下创建 Team，同时在请求地域签发首把 API Key。首把密钥的名称由服务端生成，可通过 DescribeApiKey 查询。幂等标识按账户及本操作区分。命中幂等且首把密钥仍有效时，返回原 Team 和密钥的创建结果。 */
+func (c *AgentgridClient) CreateTeam(request *agentgrid.CreateTeamRequest) (*agentgrid.CreateTeamResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateTeamResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Browser Tool 的 Session 列表。
+
+## 接口说明
+- 支持按 Session 状态过滤。
+- 未指定 `state` 时，默认返回该 Browser Tool 下的全部 Session。
+- 如仅需获取可直接接入的 Session，建议筛选 `state=ready`。
+ */
+func (c *AgentgridClient) DescribeBrowserToolSessions(request *agentgrid.DescribeBrowserToolSessionsRequest) (*agentgrid.DescribeBrowserToolSessionsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeBrowserToolSessionsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Team 的基本信息。 */
+func (c *AgentgridClient) DescribeTeam(request *agentgrid.DescribeTeamRequest) (*agentgrid.DescribeTeamResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeTeamResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 修改预热镜像的名称或说明。至少提供一项。省略的字段保留原值，传入空字符串可清空该字段。 */
+func (c *AgentgridClient) UpdatePreheatedImage(request *agentgrid.UpdatePreheatedImageRequest) (*agentgrid.UpdatePreheatedImageResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.UpdatePreheatedImageResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Runtime 的 Endpoint 详细信息。
+ */
+func (c *AgentgridClient) DescribeRuntimeEndpoint(request *agentgrid.DescribeRuntimeEndpointRequest) (*agentgrid.DescribeRuntimeEndpointResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeRuntimeEndpointResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询 Browser Tool 列表。
+
+## 接口说明
+- 支持按 Browser Tool ID 批量查询。
+- 支持按用户标签和资源组 ID 过滤，返回结果包含标签、资源组 ID 和资源配置。
+ */
+func (c *AgentgridClient) DescribeBrowserTools(request *agentgrid.DescribeBrowserToolsRequest) (*agentgrid.DescribeBrowserToolsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeBrowserToolsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 提交镜像预热请求。使用返回的 imageId 查询预热进度。 */
+func (c *AgentgridClient) PreheatImage(request *agentgrid.PreheatImageRequest) (*agentgrid.PreheatImageResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.PreheatImageResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Build 的状态、摘要、CPU、内存、是否默认 Build 及时间信息。私有模板可查全部 Build，包括等待提交镜像的 waiting 记录和带有 failureReason 的 failed 记录。公共模板仅可查当前已发布的默认 Build。 */
+func (c *AgentgridClient) DescribeTemplateBuild(request *agentgrid.DescribeTemplateBuildRequest) (*agentgrid.DescribeTemplateBuildResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeTemplateBuildResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 删除指定的预热镜像。 */
+func (c *AgentgridClient) DeletePreheatedImage(request *agentgrid.DeletePreheatedImageRequest) (*agentgrid.DeletePreheatedImageResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DeletePreheatedImageResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 分页查询当前签名账户在当前地域的密钥，默认包含已失效记录。每条记录均返回 apiKeyId、teamId 和完整 apiKey。按创建时间降序、apiKeyId 升序排列。同时提供 teamId 和 filters 时，仅返回同时满足两者的记录。 */
+func (c *AgentgridClient) DescribeApiKeys(request *agentgrid.DescribeApiKeysRequest) (*agentgrid.DescribeApiKeysResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeApiKeysResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 删除指定 API Key，使其永久失效。删除后该密钥发起的新鉴权请求返回 401，密钥记录仍可按 disabled 状态查询。重复删除已失效的密钥返回成功，同一 Team 的其他密钥继续有效。 */
+func (c *AgentgridClient) DeleteApiKey(request *agentgrid.DeleteApiKeyRequest) (*agentgrid.DeleteApiKeyResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DeleteApiKeyResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 接收 OpenTelemetry Metrics 数据。
+
+## 接口说明
+- 当前接口仅作为占位定义，请求体为任意 Object，不展开具体字段。
+ */
+func (c *AgentgridClient) IngestMetrics(request *agentgrid.IngestMetricsRequest) (*agentgrid.IngestMetricsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.IngestMetricsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询指定 Code Interpreter Session 详情。
+ */
+func (c *AgentgridClient) DescribeCodeInterpreterSession(request *agentgrid.DescribeCodeInterpreterSessionRequest) (*agentgrid.DescribeCodeInterpreterSessionResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeCodeInterpreterSessionResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 分页查询指定模板的可见 Build，按创建时间降序、buildId 升序排列。私有模板可查全部 Build，公共模板仅可查当前已发布的默认 Build。支持按 states 筛选（多个状态取并集）以及通过 onlyDefault 仅查询当前默认 Build。 */
+func (c *AgentgridClient) DescribeTemplateBuilds(request *agentgrid.DescribeTemplateBuildsRequest) (*agentgrid.DescribeTemplateBuildsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeTemplateBuildsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 更新 Runtime 基础信息
+
+## 接口说明
+- 该操作仅更新 Runtime 的基础元信息，不会生成新的版本，也不会改变当前生效版本。
+ */
+func (c *AgentgridClient) UpdateRuntimeAttributes(request *agentgrid.UpdateRuntimeAttributesRequest) (*agentgrid.UpdateRuntimeAttributesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.UpdateRuntimeAttributesResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 在当前地域为指定 Team 签发一把独立的 API Key。省略 teamId 时，签发到当前账户下创建时间最早的可用 Team。同一 Team 可有多把有效 Key。幂等标识按 Team、地域及本操作区分。命中幂等且 Key 仍有效时返回原 apiKeyId 和完整 apiKey。 */
+func (c *AgentgridClient) CreateApiKey(request *agentgrid.CreateApiKeyRequest) (*agentgrid.CreateApiKeyResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateApiKeyResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 使用 CreateTemplate 返回的 templateId 和处于 waiting 状态的 buildId 提交已构建并可拉取的镜像，异步开始预热（状态由 waiting 转为 pending）。支持按 templateId 定位；使用 X-API-Key 鉴权或同时传入 teamId 时，也支持按模板精确名称定位。使用同一对 ID 调用 DescribeTemplateBuild 轮询。buildId 未分配给该模板时返回 404。
+每个模板同时最多有一个未完成的预热任务（pending 或 preheating）。对同一 buildId 重复提交相同参数只执行一次（即使已离开 waiting 状态仍幂等返回成功），变更镜像或认证参数返回冲突。clientToken 的幂等作用域为当前模板及本操作。
+ */
+func (c *AgentgridClient) CreateTemplateBuild(request *agentgrid.CreateTemplateBuildRequest) (*agentgrid.CreateTemplateBuildResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateTemplateBuildResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 接收 OpenTelemetry Logs 数据。
+
+## 接口说明
+- 当前接口仅作为占位定义，请求体为任意 Object，不展开具体字段。
+ */
+func (c *AgentgridClient) IngestLogs(request *agentgrid.IngestLogsRequest) (*agentgrid.IngestLogsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.IngestLogsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 在当前地域登记模板，并为本次发布预分配一个处于 waiting 状态的 buildId。指定 teamId 时使用该 Team；仅提供 X-API-Key 时使用密钥所属 Team；两者均省略时，使用当前账户下创建时间最早的可用 Team。
+名称中英文字母不区分大小写。提供 name 时，同一 Team 在同一地域再次登记同名模板，返回原 templateId 和新的 buildId；在其他地域登记同名模板会创建独立模板。省略 name 时创建新的无名模板，不触发同名复用，后续可通过 UpdateTemplate 设置名称。
+cpu 和 memory 成对设置。首次登记时，两者确定模板初始默认规格及首个 Build 的规格，均省略时使用 1 vCPU 和 2 GiB。同名登记时，两者仅指定新 Build 的规格，均省略时采用该模板当前的默认规格。每个 Build 的规格在分配 ID 时固定。同名登记保留已有模板的说明及默认规格，修改模板请调用 UpdateTemplate。
+预分配后可立即通过 DescribeTemplateBuild 或 DescribeTemplateBuilds 查询该 waiting 状态的 Build 记录，并使用返回的 templateId 和 buildId 调用 CreateTemplateBuild 提交成品镜像启动预热。
+clientToken 的作用域为 Team、地域及本操作。24 小时内用相同 clientToken 和参数重试返回原 templateId 和 buildId。同一 clientToken 对应不同参数时返回 409。使用新 clientToken 或省略 clientToken 发起同名登记，返回新的 buildId。
+ */
+func (c *AgentgridClient) CreateTemplate(request *agentgrid.CreateTemplateRequest) (*agentgrid.CreateTemplateResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateTemplateResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 创建一个 Browser Tool 资源。
+
+## 接口说明
+- 支持通过 `clientToken` 保证请求幂等性。
+- 支持在创建时指定用户标签和资源组，创建成功后自动上报资源中心。
+- 创建成功后由服务端自动生成 `apiKey`。
+- Browser Tool 状态包括：`pending`（已受理，等待资源准备）、`ready`（可创建 Session）、`failed`（处理失败）、`deleting`（删除中）、`deleted`（已删除）。
+- 本接口为异步接口。请求受理成功后，资源通常先进入 `pending`，待底层资源准备完成后进入 `ready`；如创建失败则进入 `failed`。建议通过“查询 Browser Tool 详情”或“查询 Browser Tool 列表”轮询确认最终状态。
+ */
+func (c *AgentgridClient) CreateBrowserTool(request *agentgrid.CreateBrowserToolRequest) (*agentgrid.CreateBrowserToolResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.CreateBrowserToolResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 分页查询签名账户的 Team，按创建时间降序、teamId 升序排列。 */
+func (c *AgentgridClient) DescribeTeams(request *agentgrid.DescribeTeamsRequest) (*agentgrid.DescribeTeamsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeTeamsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 批量读取指定 Sandbox 最近已保存的一条有效 CPU 和内存采样，不返回各实例的历史序列。
+先校验全部目标的访问权限；存在无权访问或无法识别的目标时整个请求失败，不返回部分其他目标的数据。
+按请求顺序返回去重后的 Sandbox；已确认归属但尚无完整 CPU/内存采样时保留 sandboxId，省略 metric，不用 0 补齐。所有目标均无采样时，各项仍仅包含 sandboxId。有采样项携带实际采样时间，不保证各项属于同一时刻。
+ */
+func (c *AgentgridClient) DescribeSandboxesMetrics(request *agentgrid.DescribeSandboxesMetricsRequest) (*agentgrid.DescribeSandboxesMetricsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeSandboxesMetricsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 分页查询当前地域的模板，按创建时间降序排列。默认包含调用方有权限的私有模板和平台已发布的公共模板。 */
+func (c *AgentgridClient) DescribeTemplates(request *agentgrid.DescribeTemplatesRequest) (*agentgrid.DescribeTemplatesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeTemplatesResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -136,13 +894,8 @@ func (c *AgentgridClient) DeleteBrowserTool(request *agentgrid.DeleteBrowserTool
     return jdResp, err
 }
 
-/* 将指定版本设置为 Runtime 的生效版本。
-
-## 接口说明
-- 调用前建议先通过“查询 Runtime 的版本列表”确认目标版本 `state=running`。
-- 切换成功后，后续未显式指定版本的 Runtime 调用将默认命中该生效版本。
- */
-func (c *AgentgridClient) ModifyRuntimeVersion(request *agentgrid.ModifyRuntimeVersionRequest) (*agentgrid.ModifyRuntimeVersionResponse, error) {
+/* 分页查询当前账户在当前地域的预热镜像。 */
+func (c *AgentgridClient) DescribePreheatedImages(request *agentgrid.DescribePreheatedImagesRequest) (*agentgrid.DescribePreheatedImagesResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
     }
@@ -151,7 +904,7 @@ func (c *AgentgridClient) ModifyRuntimeVersion(request *agentgrid.ModifyRuntimeV
         return nil, err
     }
 
-    jdResp := &agentgrid.ModifyRuntimeVersionResponse{}
+    jdResp := &agentgrid.DescribePreheatedImagesResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -161,15 +914,14 @@ func (c *AgentgridClient) ModifyRuntimeVersion(request *agentgrid.ModifyRuntimeV
     return jdResp, err
 }
 
-/* 查询 Runtime 列表，默认返回当前生效版本的信息。
-
-## 接口说明
-- 支持分页、条件过滤、标签过滤与资源组过滤。
-- 返回结果包含 Runtime 的用户标签、资源组 ID 和当前版本资源配置。
-- Runtime 状态包括：`pending`、`creating`、`running`、`updating`、`failed`、`deleted`。
-- 返回结果中的 `state` 表示 Runtime 当前整体状态；`versionView.state` 表示本次返回版本的状态。
+/* 在当前地域创建 Sandbox。创建请求受理后返回 sandboxId；E2B 类型还返回 envdVersion、envdAccessToken、domain 等连接信息，这三个字段仅 E2B 类型返回。接口异步受理，返回连接信息不表示 Sandbox 已可使用；请通过 DescribeSandbox 查询状态。
+普通和 E2B 类型均可使用模板。省略 templateId 和 imageConfiguration 时，自动使用当前地域已发布的公共基础模板 base。要选择其他模板或使用自有镜像，可指定 templateId 或 imageConfiguration，两者互斥。
+使用模板时选择当前可用的默认 Build。没有自有镜像时，可调用 DescribeTemplates 按 visibility=public 查询公共模板，再传入结果中的 templateId 或 alias。创建的 Sandbox 归属调用方 Team，返回的 templateId 为实际模板 ID。模板后续更新或下架不影响已创建的 Sandbox。
+普通 Sandbox 以主业务端口 TCP 检查成功作为首次就绪条件：直接指定镜像时须填写 imageConfiguration.port；使用模板时须能从模板预设确定主业务端口，无法确定端口时不接受创建。E2B 类型以 envd 初始化和就绪检查通过作为首次就绪条件，不要求业务服务已经启动。
+受理后可调用 DescribeSandbox 查询状态。pending 表示等待创建，creating 表示正在准备、启动或检查，running 表示已完成初始化并首次通过对应类型的就绪检查，updating 表示网络变更等待 Manager 保存目标配置，error 表示原实例异常可恢复，deleting 表示终止清理中，failed 表示创建失败、就绪超时或不可恢复的运行故障。仅 state=running 时才开始使用。E2B 兼容 Sandbox 的业务服务可通过其命令能力启动，也可由模板预先启动。
+timeout 从 Manager 受理创建时开始计算；到期后实例终止。
  */
-func (c *AgentgridClient) DescribeRuntimes(request *agentgrid.DescribeRuntimesRequest) (*agentgrid.DescribeRuntimesResponse, error) {
+func (c *AgentgridClient) CreateSandbox(request *agentgrid.CreateSandboxRequest) (*agentgrid.CreateSandboxResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
     }
@@ -178,28 +930,7 @@ func (c *AgentgridClient) DescribeRuntimes(request *agentgrid.DescribeRuntimesRe
         return nil, err
     }
 
-    jdResp := &agentgrid.DescribeRuntimesResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
-/* 查询指定 Browser Tool 的详细信息。
- */
-func (c *AgentgridClient) DescribeBrowserTool(request *agentgrid.DescribeBrowserToolRequest) (*agentgrid.DescribeBrowserToolResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.DescribeBrowserToolResponse{}
+    jdResp := &agentgrid.CreateSandboxResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -234,13 +965,14 @@ func (c *AgentgridClient) CreateCodeInterpreterSession(request *agentgrid.Create
     return jdResp, err
 }
 
-/* 为指定 Runtime 创建 Endpoint 访问地址。
-
-## 接口说明
-- 调用成功后将返回该 Runtime 的公网与私网访问地址。
-- Endpoint 地址可用于后续 Runtime 的调用与接入配置。
+/* 当前版本尚未接入日志采集与查询，完成身份校验后返回 501 NOT_IMPLEMENTED，不调用下游或以空列表表示成功。以下参数及成功响应保留为后续接入契约。
+查询指定 Sandbox 已采集并保存的日志，返回 JSON 列表；不是持续订阅日志的接口。
+返回业务容器标准输出和标准错误中已采集的内容。E2B 兼容 Sandbox 包含管理服务 envd 写入标准输出的操作和诊断日志；同一容器标准流中的业务日志也可查询。
+不包含平台编排服务的诊断日志、命令调用单独返回且未写入容器标准流的输出，以及未纳入本接口范围的日志文件。
+支持分页、时间边界、读取方向、最低日志等级和消息内容筛选。已识别的结构化日志保留等级和附加字段；其他日志按 info 返回，附加字段为空对象。日志可能有采集延迟。
+实例尚未就绪时也可查询已保存的日志；实例删除后，在记录保留期内仍可查询。查询不会启动实例或延长其存活时间。
  */
-func (c *AgentgridClient) CreateRuntimeEndpoint(request *agentgrid.CreateRuntimeEndpointRequest) (*agentgrid.CreateRuntimeEndpointResponse, error) {
+func (c *AgentgridClient) DescribeSandboxLogs(request *agentgrid.DescribeSandboxLogsRequest) (*agentgrid.DescribeSandboxLogsResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
     }
@@ -249,28 +981,7 @@ func (c *AgentgridClient) CreateRuntimeEndpoint(request *agentgrid.CreateRuntime
         return nil, err
     }
 
-    jdResp := &agentgrid.CreateRuntimeEndpointResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
-/* 删除指定 Runtime 的 Endpoint 配置。
- */
-func (c *AgentgridClient) DeleteRuntimeEndpoint(request *agentgrid.DeleteRuntimeEndpointRequest) (*agentgrid.DeleteRuntimeEndpointResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.DeleteRuntimeEndpointResponse{}
+    jdResp := &agentgrid.DescribeSandboxLogsResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -296,6 +1007,33 @@ func (c *AgentgridClient) DeleteRuntimeSession(request *agentgrid.DeleteRuntimeS
     }
 
     jdResp := &agentgrid.DeleteRuntimeSessionResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 分页列出当前账户和地域下有权访问的 Sandbox；终止清理完成后不再返回。
+
+## 接口说明
+- 支持按状态、模板和 metadata 筛选。多个状态取并集，多个 metadata 条件须同时满足；列表不包含连接凭据。
+- 默认按创建时间 createTime 倒序返回，可通过 order=asc 改为正序；创建时间相同时按内部唯一主键作稳定排序。
+- startedAfter 按启动时间 startTime 筛选，只返回启动时间大于等于指定时间的实例，并隐式排除启动时间为空的记录；未提供该条件时不按是否已启动排除实例。
+- 筛选和排序均在分页前执行。页码分页不提供跨请求快照，新增、清理或状态变化可能改变后续页面内容。
+ */
+func (c *AgentgridClient) DescribeSandboxes(request *agentgrid.DescribeSandboxesRequest) (*agentgrid.DescribeSandboxesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeSandboxesResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -354,38 +1092,6 @@ func (c *AgentgridClient) IngestTraces(request *agentgrid.IngestTracesRequest) (
     return jdResp, err
 }
 
-/* 创建一个 Runtime 资源，并生成首个 Runtime 版本。
-
-## 接口说明
-- 支持通过 `clientToken` 保证请求幂等性。
-- 创建时需提供制品、鉴权方式、网络等核心配置信息。
-- 镜像制品的 `imageUrl` 必填；可选的 `command`、`args` 分别覆盖镜像的 ENTRYPOINT、CMD，`port` 声明镜像内服务实际监听的端口（1～65535）。不填写这些可选项时沿用镜像默认启动方式和协议默认端口。
-- 可通过 `imageVolumes` 配置最多 1 个只读镜像卷，挂载路径必须位于 `/mnt` 的子目录下，且不能与 OSS 或 CFS 挂载点重叠。
-- 支持在创建时指定用户标签和资源组；标签或资源组参数会在创建前进行合法性校验，并在 Runtime 创建成功后绑定到资源。
-- Runtime 状态包括：`pending`（已受理，等待资源准备）、`creating`（创建中）、`running`（可正常调用）、`updating`（版本或配置更新中）、`failed`（处理失败）、`deleted`（已删除，不可继续使用）。
-- Runtime Version 状态包括：`pending`（已受理，等待资源准备）、`creating`（创建中）、`running`（可正常使用）、`failed`（处理失败）、`deleted`（已删除）。
-- 本接口为异步接口，请求受理成功后会返回 `requestId`、`runtimeId` 和初始 `runtimeVersion`。创建初期，Runtime 与首个 Runtime Version 通常先处于 `pending`，随后进入 `creating`，最终进入 `running` 或 `failed`。
-- 建议在创建成功后，通过“查询 Runtime 详情”或“查询 Runtime 版本列表”轮询状态；当 `state=running` 且 `versionView.state=running` 后，再进行调用或版本相关操作。
- */
-func (c *AgentgridClient) CreateRuntime(request *agentgrid.CreateRuntimeRequest) (*agentgrid.CreateRuntimeResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.CreateRuntimeResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
 /* 创建并初始化 Browser Tool Session。
 
 ## 接口说明
@@ -403,6 +1109,26 @@ func (c *AgentgridClient) CreateBrowserToolSession(request *agentgrid.CreateBrow
     }
 
     jdResp := &agentgrid.CreateBrowserToolSessionResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 删除自己账户的 Team。存在有效私有模板或未终止 Sandbox 时拒绝删除，包括用公共模板创建的 Sandbox；不自动清理模板或 Sandbox。平台公共模板不归属用户 Team，不阻止空 Team 删除。删除成功时，该 Team 各地域的全部 API Key 同时失效。 */
+func (c *AgentgridClient) DeleteTeam(request *agentgrid.DeleteTeamRequest) (*agentgrid.DeleteTeamResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DeleteTeamResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -464,6 +1190,29 @@ func (c *AgentgridClient) UpdateRuntime(request *agentgrid.UpdateRuntimeRequest)
     return jdResp, err
 }
 
+/* 分页查询当前账户在当前地域有权访问的 Sandbox 生命周期事件，可包含多个 Team 的实例。
+本接口查询历史记录，不是实时订阅；不返回用户命令输出、业务日志或 Kubernetes 内部事件。
+实例删除后，在记录保留期内仍可查询；查询不会启动实例或延长其存活时间。
+ */
+func (c *AgentgridClient) DescribeSandboxesEvents(request *agentgrid.DescribeSandboxesEventsRequest) (*agentgrid.DescribeSandboxesEventsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeSandboxesEventsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 停止指定 Code Interpreter Session。
 
 ## 接口说明
@@ -489,14 +1238,10 @@ func (c *AgentgridClient) DeleteCodeInterpreterSession(request *agentgrid.Delete
     return jdResp, err
 }
 
-/* 查询指定 Browser Tool 的 Session 列表。
-
-## 接口说明
-- 支持按 Session 状态过滤。
-- 未指定 `state` 时，默认返回该 Browser Tool 下的全部 Session。
-- 如仅需获取可直接接入的 Session，建议筛选 `state=ready`。
+/* 删除指定 Sandbox。请求受理后可能仍需短暂时间完成清理；删除不影响所用模板或 Build。
+删除后的 Sandbox 不能重新连接或启动。
  */
-func (c *AgentgridClient) DescribeBrowserToolSessions(request *agentgrid.DescribeBrowserToolSessionsRequest) (*agentgrid.DescribeBrowserToolSessionsResponse, error) {
+func (c *AgentgridClient) DeleteSandbox(request *agentgrid.DeleteSandboxRequest) (*agentgrid.DeleteSandboxResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
     }
@@ -505,7 +1250,7 @@ func (c *AgentgridClient) DescribeBrowserToolSessions(request *agentgrid.Describ
         return nil, err
     }
 
-    jdResp := &agentgrid.DescribeBrowserToolSessionsResponse{}
+    jdResp := &agentgrid.DeleteSandboxResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -530,6 +1275,26 @@ func (c *AgentgridClient) DeleteCodeInterpreter(request *agentgrid.DeleteCodeInt
     }
 
     jdResp := &agentgrid.DeleteCodeInterpreterResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 按镜像 ID 查询预热记录。 */
+func (c *AgentgridClient) DescribePreheatedImage(request *agentgrid.DescribePreheatedImageRequest) (*agentgrid.DescribePreheatedImageResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribePreheatedImageResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -566,9 +1331,13 @@ func (c *AgentgridClient) DeleteRuntime(request *agentgrid.DeleteRuntimeRequest)
     return jdResp, err
 }
 
-/* 查询指定 Runtime 的 Endpoint 详细信息。
+/* 修改运行中 Sandbox 主动访问外部网络的规则，不更换 Sandbox，也不重启镜像中的服务。
+只修改本次提供的字段，其他出站设置保持不变。例如只提交 allowOut=["203.0.113.10"]，会更新允许列表而保留原有的公网开关。
+allowOut 传空数组 [] 可清空允许列表；至少提供一个字段。成功后可通过 DescribeSandbox 查看更新后的配置。
+受理后实例进入 updating；Manager 返回与本次目标一致的配置后恢复 running。第一期确认配置已保存即视为更新完成，不等待 NetworkPolicy 或 CNI 数据面实际生效。
+规则变更可能需要短暂时间生效；已建立的网络连接不保证立即断开。
  */
-func (c *AgentgridClient) DescribeRuntimeEndpoint(request *agentgrid.DescribeRuntimeEndpointRequest) (*agentgrid.DescribeRuntimeEndpointResponse, error) {
+func (c *AgentgridClient) UpdateSandboxNetwork(request *agentgrid.UpdateSandboxNetworkRequest) (*agentgrid.UpdateSandboxNetworkResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
     }
@@ -577,32 +1346,7 @@ func (c *AgentgridClient) DescribeRuntimeEndpoint(request *agentgrid.DescribeRun
         return nil, err
     }
 
-    jdResp := &agentgrid.DescribeRuntimeEndpointResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
-/* 查询 Browser Tool 列表。
-
-## 接口说明
-- 支持按 Browser Tool ID 批量查询。
-- 支持按用户标签和资源组 ID 过滤，返回结果包含标签、资源组 ID 和资源配置。
- */
-func (c *AgentgridClient) DescribeBrowserTools(request *agentgrid.DescribeBrowserToolsRequest) (*agentgrid.DescribeBrowserToolsResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.DescribeBrowserToolsResponse{}
+    jdResp := &agentgrid.UpdateSandboxNetworkResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -636,6 +1380,70 @@ func (c *AgentgridClient) GetRuntimeSessions(request *agentgrid.GetRuntimeSessio
     return jdResp, err
 }
 
+/* 查询指定 Sandbox 在一个时间区间内已保存的 CPU 和内存采样记录，按采样时间升序返回。
+每个元素对应一条有效采样，不按区间内的每一秒补点；采样周期与当前监控配置一致，不保证每 5 秒一条。
+仅统计业务容器；不计入已退出的初始化容器或平台辅助容器。memoryUsed 按业务容器内存工作集统计；memoryMax 为该容器配置的内存上限，不是历史峰值。
+未采集到记录时返回空数组，不以 0 补齐缺失采样。实例删除后，在记录保留期内仍可查询；查询不会延长其存活时间。
+ */
+func (c *AgentgridClient) DescribeSandboxMetrics(request *agentgrid.DescribeSandboxMetricsRequest) (*agentgrid.DescribeSandboxMetricsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeSandboxMetricsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询模板基本信息、默认规格及分页后的 Build 记录。私有模板可见等待提交、执行中和已结束的 Build。公共模板可通过 ID 或别名查询，仅展示当前已发布的默认 Build。 */
+func (c *AgentgridClient) DescribeTemplate(request *agentgrid.DescribeTemplateRequest) (*agentgrid.DescribeTemplateResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeTemplateResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 修改模板名称、说明或默认规格，至少提供一项变更。支持按 templateId 定位；使用 X-API-Key 鉴权或同时传入 teamId 时，也支持按模板精确名称定位。cpu、memory 须同时更新。新默认规格仅供之后登记的 Build 继承，已分配 buildId 的 Build 保留登记时的规格。重命名或为无名模板设置名称时，templateId 及其 Build 归属不变。同一 Team 和地域已有其他模板使用新名称（英文字母不区分大小写）时返回 409。 */
+func (c *AgentgridClient) UpdateTemplate(request *agentgrid.UpdateTemplateRequest) (*agentgrid.UpdateTemplateResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.UpdateTemplateResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 批量查询多个 Runtime 的 Endpoint 信息。
  */
 func (c *AgentgridClient) DescribeRuntimeEndpoints(request *agentgrid.DescribeRuntimeEndpointsRequest) (*agentgrid.DescribeRuntimeEndpointsResponse, error) {
@@ -648,30 +1456,6 @@ func (c *AgentgridClient) DescribeRuntimeEndpoints(request *agentgrid.DescribeRu
     }
 
     jdResp := &agentgrid.DescribeRuntimeEndpointsResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
-/* 接收 OpenTelemetry Metrics 数据。
-
-## 接口说明
-- 当前接口仅作为占位定义，请求体为任意 Object，不展开具体字段。
- */
-func (c *AgentgridClient) IngestMetrics(request *agentgrid.IngestMetricsRequest) (*agentgrid.IngestMetricsResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.IngestMetricsResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -707,9 +1491,8 @@ func (c *AgentgridClient) DescribeRuntimeSessionsByVersion(request *agentgrid.De
     return jdResp, err
 }
 
-/* 查询指定 Code Interpreter Session 详情。
- */
-func (c *AgentgridClient) DescribeCodeInterpreterSession(request *agentgrid.DescribeCodeInterpreterSessionRequest) (*agentgrid.DescribeCodeInterpreterSessionResponse, error) {
+/* 修改名称、说明或新建 Sandbox 的默认日志配置，至少提供一项。省略的字段保持原值；日志对象传入时整份替换，enabled=false 关闭。日志变更只影响后续新建 Sandbox，不修改已有实例或已受理订单。 */
+func (c *AgentgridClient) UpdateTeam(request *agentgrid.UpdateTeamRequest) (*agentgrid.UpdateTeamResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
     }
@@ -718,7 +1501,7 @@ func (c *AgentgridClient) DescribeCodeInterpreterSession(request *agentgrid.Desc
         return nil, err
     }
 
-    jdResp := &agentgrid.DescribeCodeInterpreterSessionResponse{}
+    jdResp := &agentgrid.UpdateTeamResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -774,54 +1557,6 @@ func (c *AgentgridClient) DeleteRuntimeVersion(request *agentgrid.DeleteRuntimeV
     return jdResp, err
 }
 
-/* 更新 Runtime 基础信息
-
-## 接口说明
-- 该操作仅更新 Runtime 的基础元信息，不会生成新的版本，也不会改变当前生效版本。
- */
-func (c *AgentgridClient) UpdateRuntimeAttributes(request *agentgrid.UpdateRuntimeAttributesRequest) (*agentgrid.UpdateRuntimeAttributesResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.UpdateRuntimeAttributesResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
-/* 接收 OpenTelemetry Logs 数据。
-
-## 接口说明
-- 当前接口仅作为占位定义，请求体为任意 Object，不展开具体字段。
- */
-func (c *AgentgridClient) IngestLogs(request *agentgrid.IngestLogsRequest) (*agentgrid.IngestLogsResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.IngestLogsResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
 /* 查询指定 Code Interpreter 的 Session 列表。
 
 ## 接口说明
@@ -839,34 +1574,6 @@ func (c *AgentgridClient) DescribeCodeInterpreterSessions(request *agentgrid.Des
     }
 
     jdResp := &agentgrid.DescribeCodeInterpreterSessionsResponse{}
-    err = json.Unmarshal(resp, jdResp)
-    if err != nil {
-        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
-        return nil, err
-    }
-
-    return jdResp, err
-}
-
-/* 创建一个 Browser Tool 资源。
-
-## 接口说明
-- 支持通过 `clientToken` 保证请求幂等性。
-- 支持在创建时指定用户标签和资源组，创建成功后自动上报资源中心。
-- 创建成功后由服务端自动生成 `apiKey`。
-- Browser Tool 状态包括：`pending`（已受理，等待资源准备）、`ready`（可创建 Session）、`failed`（处理失败）、`deleting`（删除中）、`deleted`（已删除）。
-- 本接口为异步接口。请求受理成功后，资源通常先进入 `pending`，待底层资源准备完成后进入 `ready`；如创建失败则进入 `failed`。建议通过“查询 Browser Tool 详情”或“查询 Browser Tool 列表”轮询确认最终状态。
- */
-func (c *AgentgridClient) CreateBrowserTool(request *agentgrid.CreateBrowserToolRequest) (*agentgrid.CreateBrowserToolResponse, error) {
-    if request == nil {
-        return nil, errors.New("Request object is nil. ")
-    }
-    resp, err := c.Send(request, c.ServiceName)
-    if err != nil {
-        return nil, err
-    }
-
-    jdResp := &agentgrid.CreateBrowserToolResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -907,6 +1614,7 @@ func (c *AgentgridClient) DescribeCodeInterpreters(request *agentgrid.DescribeCo
 - 不传 `version` 时，返回 Runtime 当前生效版本的信息。
 - 返回结果中的顶层 `state` 表示 Runtime 当前整体状态；`versionView.state` 表示指定版本或当前生效版本的状态。
 - 返回结果包含 Runtime 的用户标签、资源组 ID 和本次查询版本的资源配置。
+- 挂载 CFS 子目录时，`versionView.fileSystem.cfsAccessPoints[].path` 返回该版本的卷内目录。挂载卷根时省略该字段。
  */
 func (c *AgentgridClient) DescribeRuntime(request *agentgrid.DescribeRuntimeRequest) (*agentgrid.DescribeRuntimeResponse, error) {
     if request == nil {
@@ -918,6 +1626,29 @@ func (c *AgentgridClient) DescribeRuntime(request *agentgrid.DescribeRuntimeRequ
     }
 
     jdResp := &agentgrid.DescribeRuntimeResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 分页查询指定 Sandbox 已保存的生命周期事件，包括首次就绪、实例终止和成功更新到期时间或网络策略。
+本接口查询历史记录，不是实时订阅；不返回用户命令输出、业务日志或 Kubernetes 内部事件。
+实例删除后，在记录保留期内仍可查询；查询不会启动实例或延长其存活时间。
+ */
+func (c *AgentgridClient) DescribeSandboxEvents(request *agentgrid.DescribeSandboxEventsRequest) (*agentgrid.DescribeSandboxEventsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &agentgrid.DescribeSandboxEventsResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
