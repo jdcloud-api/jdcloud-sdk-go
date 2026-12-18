@@ -42,6 +42,9 @@ type ResetNodeRequest struct {
     /* 是否先迁移恢复再重建系统并启动（可选），默认 false；为 true 时授权停机并忽略 autoStop，实例 ID 保持不变，不支持 HPC 节点 (Optional) */
     Recover *bool `json:"recover"`
 
+    /* SSH密钥对名称（可选），当前仅支持一个。使用中的SSH密钥请勿删除。若不传则沿用节点组已有密钥，如果节点组未设置密钥则忽略 (Optional) */
+    KeyNames []string `json:"keyNames"`
+
     /* 重置密码（可选），若不传则沿用节点组或集群已有密码 (Optional) */
     Password *string `json:"password"`
 
@@ -88,6 +91,7 @@ func NewResetNodeRequest(
  * param imageId: 重置时使用的镜像 ID（可选） (Optional)
  * param autoStop: 是否自动停机（可选），默认 false；recover 为 true 时忽略此参数 (Optional)
  * param recover: 是否先迁移恢复再重建系统并启动（可选），默认 false；为 true 时授权停机并忽略 autoStop，实例 ID 保持不变，不支持 HPC 节点 (Optional)
+ * param keyNames: SSH密钥对名称（可选），当前仅支持一个。使用中的SSH密钥请勿删除。若不传则沿用节点组已有密钥，如果节点组未设置密钥则忽略 (Optional)
  * param password: 重置密码（可选），若不传则沿用节点组或集群已有密码 (Optional)
  * param description: 故障描述，最长 256 个字符；recover 为 true 时必填且不能仅含空白，recover 为 false 时忽略 (Optional)
  * param reproductionCommand: 故障复现命令，最长 2048 个 UTF-8 字节，仅保存展示不执行；recover 为 true 时必填，recover 为 false 时忽略 (Optional)
@@ -100,6 +104,7 @@ func NewResetNodeRequestWithAllParams(
     imageId *string,
     autoStop *bool,
     recover *bool,
+    keyNames []string,
     password *string,
     description *string,
     reproductionCommand *string,
@@ -119,6 +124,7 @@ func NewResetNodeRequestWithAllParams(
         ImageId: imageId,
         AutoStop: autoStop,
         Recover: recover,
+        KeyNames: keyNames,
         Password: password,
         Description: description,
         ReproductionCommand: reproductionCommand,
@@ -162,6 +168,10 @@ func (r *ResetNodeRequest) SetAutoStop(autoStop bool) {
 /* param recover: 是否先迁移恢复再重建系统并启动（可选），默认 false；为 true 时授权停机并忽略 autoStop，实例 ID 保持不变，不支持 HPC 节点(Optional) */
 func (r *ResetNodeRequest) SetRecover(recover bool) {
     r.Recover = &recover
+}
+/* param keyNames: SSH密钥对名称（可选），当前仅支持一个。使用中的SSH密钥请勿删除。若不传则沿用节点组已有密钥，如果节点组未设置密钥则忽略(Optional) */
+func (r *ResetNodeRequest) SetKeyNames(keyNames []string) {
+    r.KeyNames = keyNames
 }
 /* param password: 重置密码（可选），若不传则沿用节点组或集群已有密码(Optional) */
 func (r *ResetNodeRequest) SetPassword(password string) {
