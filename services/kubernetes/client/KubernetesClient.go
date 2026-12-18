@@ -40,7 +40,7 @@ func NewKubernetesClient(credential *core.Credential) *KubernetesClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "kubernetes",
-            Revision:    "1.4.18",
+            Revision:    "1.4.19",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
