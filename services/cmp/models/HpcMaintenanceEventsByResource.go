@@ -47,7 +47,7 @@ type HpcMaintenanceEventsByResource struct {
     AnchorEventId string `json:"anchorEventId"`
 
     /* 资源节点聚合后的事件状态，状态值与运维事件状态一致。
-常用状态包括Inquiring（等待用户授权）、SreConfirm（等待管理员审核）、Scheduled（等待执行）和Executing（执行中）。
+常用状态包括Inquiring（等待用户授权）、SreConfirm（等待管理员审核）、Scheduled（等待执行）、Avoided（已规避）、Executing（执行中）和Executed（执行完成）。
  (Optional) */
     NodeState string `json:"nodeState"`
 

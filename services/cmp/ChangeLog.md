@@ -3,6 +3,7 @@ API版本：1.6.1
 
 | 发布时间      | 版本号   | 更新               | 说明                                                                                                            |
 |-----------|-------|------------------|---------------------------------------------------------------------------------------------------------------|
+| 2026-12-23 | 0.2.17 | 恢复Avoided状态展示，支持本地系统盘弃盘授权与事件授权指定动作 | 事件查询恢复返回Avoided（已规避）状态，resourceType与nodeState过滤补充Avoided；Maintenance查询纳入系统故障的维修、重启、恢复事件，新增SystemFailure策略类型和Recover操作；createCustomEventsOnResource和createInnerCustomEventsOnResource新增discardLocalSystemDisk，明确Repair不做磁盘校验、Recover需按本地盘类型分别授权数据盘和系统盘；authorizeEvent新增targetState、mode、discardLocalDataDisk、discardLocalSystemDisk，Recover类授权需账号具备灰度。 |
 | 2026-12-14 | 0.2.16 | 查询支持resourceType过滤并隐藏Avoided事件 | describeMaintenanceEvents和describeInstanceMaintenanceEvents的filters新增resourceType，未传时不设置默认资源类型，保持既有查询行为，显式传入时按该类型过滤；对客查询隐藏Avoided事件，显式eventStatus=Avoided返回空列表。 |
 | 2026-12-09 | 0.2.15 | 查询支持clientToken，创建支持mode | describeMaintenanceEvents新增可选clientToken参数，按创建时的幂等标识精确查询自定义事件，仅对Maintenance和HpcEvacuate生效；createCustomEventsOnResource新增可选mode参数，VM缺省Recover，可显式选择Repair，HPC固定Repair。 |
 | 2026-11-30 | 0.2.14 | 新增内部创建自定义运维事件接口 | 新增仅内部开放的createInnerCustomEventsOnResource，根据灰度和资源类型选择Recover或Repair；createCustomEventsOnResource移除force参数。 |

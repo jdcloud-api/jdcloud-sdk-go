@@ -37,7 +37,7 @@ type DescribeMaintenanceEventsRequest struct {
 
     /* 事件类型
 - Evacuate：非预期
-- Maintenance：预期，包含系统运维以及实例异常的迁移、维修、重启、观察事件
+- Maintenance：预期，包含系统运维、实例异常的迁移、维修、重启、观察事件，以及系统故障的维修、重启、恢复事件
 - OfflineMachine：实例所在宿主机下线
 - HpcEvacuate：异构计算实例非预期
   */
@@ -65,7 +65,7 @@ type DescribeMaintenanceEventsRequest struct {
     /* <b>filters 中支持使用以下关键字进行过滤</b>
 `eventId`: 运维事件ID，精确匹配，支持多个。
 `resourceId`: 资源ID，精确匹配，支持多个。
-`eventStatus`: 运维事件状态，精确匹配，支持多个；Avoided（已避免）事件不会返回，显式传入Avoided时返回空列表。
+`eventStatus`: 运维事件状态，精确匹配，支持多个；取值与响应中的eventState一致，包含Avoided（已规避）。
 `resourceType`: 资源类型，精确匹配，可传多个值但仅第一个非空值生效，取值忽略大小写；常用值为kvm、hpc、docker，未知值返回空结果。未传或取值全部为空白时不按资源类型过滤；过滤在分页和totalCount统计前生效。
  (Optional) */
     Filters []common.Filter `json:"filters"`
@@ -75,7 +75,7 @@ type DescribeMaintenanceEventsRequest struct {
  * param regionId: 地域ID。 (Required)
  * param eventType: 事件类型
 - Evacuate：非预期
-- Maintenance：预期，包含系统运维以及实例异常的迁移、维修、重启、观察事件
+- Maintenance：预期，包含系统运维、实例异常的迁移、维修、重启、观察事件，以及系统故障的维修、重启、恢复事件
 - OfflineMachine：实例所在宿主机下线
 - HpcEvacuate：异构计算实例非预期
  (Required)
@@ -105,7 +105,7 @@ func NewDescribeMaintenanceEventsRequest(
  * param pageSize: 分页大小；<br>默认为20；取值范围[10, 100]。 (Optional)
  * param eventType: 事件类型
 - Evacuate：非预期
-- Maintenance：预期，包含系统运维以及实例异常的迁移、维修、重启、观察事件
+- Maintenance：预期，包含系统运维、实例异常的迁移、维修、重启、观察事件，以及系统故障的维修、重启、恢复事件
 - OfflineMachine：实例所在宿主机下线
 - HpcEvacuate：异构计算实例非预期
  (Required)
@@ -125,7 +125,7 @@ func NewDescribeMaintenanceEventsRequest(
  * param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `eventId`: 运维事件ID，精确匹配，支持多个。
 `resourceId`: 资源ID，精确匹配，支持多个。
-`eventStatus`: 运维事件状态，精确匹配，支持多个；Avoided（已避免）事件不会返回，显式传入Avoided时返回空列表。
+`eventStatus`: 运维事件状态，精确匹配，支持多个；取值与响应中的eventState一致，包含Avoided（已规避）。
 `resourceType`: 资源类型，精确匹配，可传多个值但仅第一个非空值生效，取值忽略大小写；常用值为kvm、hpc、docker，未知值返回空结果。未传或取值全部为空白时不按资源类型过滤；过滤在分页和totalCount统计前生效。
  (Optional)
  */
@@ -185,7 +185,7 @@ func (r *DescribeMaintenanceEventsRequest) SetPageSize(pageSize int) {
 }
 /* param eventType: 事件类型
 - Evacuate：非预期
-- Maintenance：预期，包含系统运维以及实例异常的迁移、维修、重启、观察事件
+- Maintenance：预期，包含系统运维、实例异常的迁移、维修、重启、观察事件，以及系统故障的维修、重启、恢复事件
 - OfflineMachine：实例所在宿主机下线
 - HpcEvacuate：异构计算实例非预期
 (Required) */
@@ -217,7 +217,7 @@ func (r *DescribeMaintenanceEventsRequest) SetClientToken(clientToken string) {
 /* param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `eventId`: 运维事件ID，精确匹配，支持多个。
 `resourceId`: 资源ID，精确匹配，支持多个。
-`eventStatus`: 运维事件状态，精确匹配，支持多个；Avoided（已避免）事件不会返回，显式传入Avoided时返回空列表。
+`eventStatus`: 运维事件状态，精确匹配，支持多个；取值与响应中的eventState一致，包含Avoided（已规避）。
 `resourceType`: 资源类型，精确匹配，可传多个值但仅第一个非空值生效，取值忽略大小写；常用值为kvm、hpc、docker，未知值返回空结果。未传或取值全部为空白时不按资源类型过滤；过滤在分页和totalCount统计前生效。
 (Optional) */
 func (r *DescribeMaintenanceEventsRequest) SetFilters(filters []common.Filter) {
