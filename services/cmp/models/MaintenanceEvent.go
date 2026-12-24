@@ -47,7 +47,7 @@ eventState表示事件处理阶段，Executed不应单独用于判断底层资�
 
     /* 事件类型
 - Evacuate：非预期
-- Maintenance：预期，包含系统运维以及实例异常的迁移、维修、重启、观察事件
+- Maintenance：预期，包含系统运维、实例异常的迁移、维修、重启、观察事件，以及系统故障的维修、重启、恢复事件
 - OfflineMachine：实例所在宿主机下线
 - HpcEvacuate：异构计算实例非预期
  (Optional) */
@@ -57,6 +57,7 @@ eventState表示事件处理阶段，Executed不应单独用于判断底层资�
 - SystemMaintenance：系统运维
 - LocalDataDiskFailure：本地盘异常
 - InstanceException：实例异常
+- SystemFailure：系统故障
  (Optional) */
     MaintenancePolicyType string `json:"maintenancePolicyType"`
 
@@ -66,6 +67,7 @@ eventState表示事件处理阶段，Executed不应单独用于判断底层资�
 - OfflineMachine：实例所在宿主机下线
 - Repair：维修
 - Reboot：重启
+- Recover：备机恢复
 - Observe：观察，暂不执行处置动作
  (Optional) */
     MaintenancePolicyOperate string `json:"maintenancePolicyOperate"`
@@ -98,9 +100,14 @@ eventState表示事件处理阶段，Executed不应单独用于判断底层资�
  (Optional) */
     DeviceId string `json:"deviceId"`
 
-    /* 本次迁移是否允许丢弃本地数据盘，不包含系统盘和云数据盘；缺省或false表示未开启。
+    /* 本次恢复是否已授权丢弃本地数据盘；缺省或false表示未授权，仅显式true时生效。
  (Optional) */
     DiscardLocalDataDisk bool `json:"discardLocalDataDisk"`
+
+    /* 本次恢复是否已授权丢弃本地系统盘；缺省或false表示未授权，仅显式true时生效。
+与discardLocalDataDisk相互独立，不能互相替代。
+ (Optional) */
+    DiscardLocalSystemDisk bool `json:"discardLocalSystemDisk"`
 
     /* 运维事件创建时间
  (Optional) */

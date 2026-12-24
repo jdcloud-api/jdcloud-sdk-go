@@ -63,12 +63,13 @@ stopped：不自动开机，包括失败后的兜底开机，并跳过原有runn
  (Optional) */
     CommandOutput *string `json:"commandOutput"`
 
-    /* 是否允许本次迁移丢弃本地数据盘，缺省或false保持原迁移行为，仅显式true时允许弃盘。
-true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持本地系统盘。
-不要求实例实际存在本地数据盘，纯云盘或无数据盘实例满足上述条件时也可传true。
-异构计算实例传入该参数时会忽略且不向下游透传。
+    /* 是否允许Recover（备机恢复）丢弃本地数据盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地数据盘；仅对VM云主机生效。
  (Optional) */
     DiscardLocalDataDisk *bool `json:"discardLocalDataDisk"`
+
+    /* 是否允许Recover（备机恢复）丢弃本地系统盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地系统盘；仅对VM云主机生效。
+ (Optional) */
+    DiscardLocalSystemDisk *bool `json:"discardLocalSystemDisk"`
 }
 
 /*
@@ -118,10 +119,9 @@ stopped：不自动开机，包括失败后的兜底开机，并跳过原有runn
  * param commandOutput: 故障复现命令输出，最多16384个UTF-8字节；必填且不能仅包含空白字符。
 按原文保存，超出长度限制时拒绝，不截断。
  (Optional)
- * param discardLocalDataDisk: 是否允许本次迁移丢弃本地数据盘，缺省或false保持原迁移行为，仅显式true时允许弃盘。
-true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持本地系统盘。
-不要求实例实际存在本地数据盘，纯云盘或无数据盘实例满足上述条件时也可传true。
-异构计算实例传入该参数时会忽略且不向下游透传。
+ * param discardLocalDataDisk: 是否允许Recover（备机恢复）丢弃本地数据盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地数据盘；仅对VM云主机生效。
+ (Optional)
+ * param discardLocalSystemDisk: 是否允许Recover（备机恢复）丢弃本地系统盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地系统盘；仅对VM云主机生效。
  (Optional)
  */
 func NewCreateCustomEventsOnResourceRequestWithAllParams(
@@ -134,6 +134,7 @@ func NewCreateCustomEventsOnResourceRequestWithAllParams(
     reproductionCommand *string,
     commandOutput *string,
     discardLocalDataDisk *bool,
+    discardLocalSystemDisk *bool,
 ) *CreateCustomEventsOnResourceRequest {
 
     return &CreateCustomEventsOnResourceRequest{
@@ -152,6 +153,7 @@ func NewCreateCustomEventsOnResourceRequestWithAllParams(
         ReproductionCommand: reproductionCommand,
         CommandOutput: commandOutput,
         DiscardLocalDataDisk: discardLocalDataDisk,
+        DiscardLocalSystemDisk: discardLocalSystemDisk,
     }
 }
 
@@ -215,13 +217,15 @@ func (r *CreateCustomEventsOnResourceRequest) SetReproductionCommand(reproductio
 func (r *CreateCustomEventsOnResourceRequest) SetCommandOutput(commandOutput string) {
     r.CommandOutput = &commandOutput
 }
-/* param discardLocalDataDisk: 是否允许本次迁移丢弃本地数据盘，缺省或false保持原迁移行为，仅显式true时允许弃盘。
-true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持本地系统盘。
-不要求实例实际存在本地数据盘，纯云盘或无数据盘实例满足上述条件时也可传true。
-异构计算实例传入该参数时会忽略且不向下游透传。
+/* param discardLocalDataDisk: 是否允许Recover（备机恢复）丢弃本地数据盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地数据盘；仅对VM云主机生效。
 (Optional) */
 func (r *CreateCustomEventsOnResourceRequest) SetDiscardLocalDataDisk(discardLocalDataDisk bool) {
     r.DiscardLocalDataDisk = &discardLocalDataDisk
+}
+/* param discardLocalSystemDisk: 是否允许Recover（备机恢复）丢弃本地系统盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地系统盘；仅对VM云主机生效。
+(Optional) */
+func (r *CreateCustomEventsOnResourceRequest) SetDiscardLocalSystemDisk(discardLocalSystemDisk bool) {
+    r.DiscardLocalSystemDisk = &discardLocalSystemDisk
 }
 
 

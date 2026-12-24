@@ -40,7 +40,7 @@ func NewCmpClient(credential *core.Credential) *CmpClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "cmp",
-            Revision:    "0.2.16",
+            Revision:    "0.2.17",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
@@ -101,6 +101,8 @@ func (c *CmpClient) RecommendedInstanceTypes(request *cmp.RecommendedInstanceTyp
 }
 
 /* 授权计划迁移系统中的运维事件。授权前会校验事件与当前账号的归属关系，资源ID由后端根据事件获取，仅支持计划迁移系统内的事件。
+targetState、mode、discardLocalDataDisk、discardLocalSystemDisk 仅对VM云主机事件生效，非VM事件显式传入时会被下游拒绝。
+最终实际动作为Recover（备机恢复）时，要求账号已开通灰度；Repair和Reboot不校验该灰度。
  */
 func (c *CmpClient) AuthorizeEvent(request *cmp.AuthorizeEventRequest) (*cmp.AuthorizeEventResponse, error) {
     if request == nil {

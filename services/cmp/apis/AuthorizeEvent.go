@@ -29,6 +29,29 @@ type AuthorizeEventRequest struct {
 
     /* 运维事件ID  */
     EventId string `json:"eventId"`
+
+    /* 可选的恢复后开机策略，仅支持VM云主机，忽略首尾空白并统一为小写。
+running：按开机意图执行，开机条件、调用、轮询及失败处理沿用原流程。
+stopped：不自动开机，包括失败后的兜底开机，且不会主动关闭已运行的实例。
+不传时沿用原恢复后开机行为。
+ (Optional) */
+    TargetState *string `json:"targetState"`
+
+    /* 可选的处置动作，传入值忽略大小写，服务端统一为Repair、Recover、Reboot。
+Repair：本地维修；Recover：备机恢复；Reboot：重启。
+不传时沿用事件原策略动作，原策略动作为空时按Recover执行。
+ (Optional) */
+    Mode *string `json:"mode"`
+
+    /* 仅在显式传true时为本次恢复新增丢弃本地数据盘授权；缺省或false不新增授权，也不覆盖事件原有授权。
+仅在Recover执行时使用；与discardLocalSystemDisk相互独立，不能互相替代。
+ (Optional) */
+    DiscardLocalDataDisk *bool `json:"discardLocalDataDisk"`
+
+    /* 仅在显式传true时为本次恢复新增丢弃本地系统盘授权；缺省或false不新增授权。
+仅在Recover执行时使用；与discardLocalDataDisk相互独立，不能互相替代。
+ (Optional) */
+    DiscardLocalSystemDisk *bool `json:"discardLocalSystemDisk"`
 }
 
 /*
@@ -57,10 +80,29 @@ func NewAuthorizeEventRequest(
 /*
  * param regionId: 地域ID。 (Required)
  * param eventId: 运维事件ID (Required)
+ * param targetState: 可选的恢复后开机策略，仅支持VM云主机，忽略首尾空白并统一为小写。
+running：按开机意图执行，开机条件、调用、轮询及失败处理沿用原流程。
+stopped：不自动开机，包括失败后的兜底开机，且不会主动关闭已运行的实例。
+不传时沿用原恢复后开机行为。
+ (Optional)
+ * param mode: 可选的处置动作，传入值忽略大小写，服务端统一为Repair、Recover、Reboot。
+Repair：本地维修；Recover：备机恢复；Reboot：重启。
+不传时沿用事件原策略动作，原策略动作为空时按Recover执行。
+ (Optional)
+ * param discardLocalDataDisk: 仅在显式传true时为本次恢复新增丢弃本地数据盘授权；缺省或false不新增授权，也不覆盖事件原有授权。
+仅在Recover执行时使用；与discardLocalSystemDisk相互独立，不能互相替代。
+ (Optional)
+ * param discardLocalSystemDisk: 仅在显式传true时为本次恢复新增丢弃本地系统盘授权；缺省或false不新增授权。
+仅在Recover执行时使用；与discardLocalDataDisk相互独立，不能互相替代。
+ (Optional)
  */
 func NewAuthorizeEventRequestWithAllParams(
     regionId string,
     eventId string,
+    targetState *string,
+    mode *string,
+    discardLocalDataDisk *bool,
+    discardLocalSystemDisk *bool,
 ) *AuthorizeEventRequest {
 
     return &AuthorizeEventRequest{
@@ -72,6 +114,10 @@ func NewAuthorizeEventRequestWithAllParams(
         },
         RegionId: regionId,
         EventId: eventId,
+        TargetState: targetState,
+        Mode: mode,
+        DiscardLocalDataDisk: discardLocalDataDisk,
+        DiscardLocalSystemDisk: discardLocalSystemDisk,
     }
 }
 
@@ -95,6 +141,33 @@ func (r *AuthorizeEventRequest) SetRegionId(regionId string) {
 /* param eventId: 运维事件ID(Required) */
 func (r *AuthorizeEventRequest) SetEventId(eventId string) {
     r.EventId = eventId
+}
+/* param targetState: 可选的恢复后开机策略，仅支持VM云主机，忽略首尾空白并统一为小写。
+running：按开机意图执行，开机条件、调用、轮询及失败处理沿用原流程。
+stopped：不自动开机，包括失败后的兜底开机，且不会主动关闭已运行的实例。
+不传时沿用原恢复后开机行为。
+(Optional) */
+func (r *AuthorizeEventRequest) SetTargetState(targetState string) {
+    r.TargetState = &targetState
+}
+/* param mode: 可选的处置动作，传入值忽略大小写，服务端统一为Repair、Recover、Reboot。
+Repair：本地维修；Recover：备机恢复；Reboot：重启。
+不传时沿用事件原策略动作，原策略动作为空时按Recover执行。
+(Optional) */
+func (r *AuthorizeEventRequest) SetMode(mode string) {
+    r.Mode = &mode
+}
+/* param discardLocalDataDisk: 仅在显式传true时为本次恢复新增丢弃本地数据盘授权；缺省或false不新增授权，也不覆盖事件原有授权。
+仅在Recover执行时使用；与discardLocalSystemDisk相互独立，不能互相替代。
+(Optional) */
+func (r *AuthorizeEventRequest) SetDiscardLocalDataDisk(discardLocalDataDisk bool) {
+    r.DiscardLocalDataDisk = &discardLocalDataDisk
+}
+/* param discardLocalSystemDisk: 仅在显式传true时为本次恢复新增丢弃本地系统盘授权；缺省或false不新增授权。
+仅在Recover执行时使用；与discardLocalDataDisk相互独立，不能互相替代。
+(Optional) */
+func (r *AuthorizeEventRequest) SetDiscardLocalSystemDisk(discardLocalSystemDisk bool) {
+    r.DiscardLocalSystemDisk = &discardLocalSystemDisk
 }
 
 
