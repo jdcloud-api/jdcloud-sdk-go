@@ -36,4 +36,7 @@ type FlavorSoldInfo struct {
 
     /* 是否通过预调度。 (Optional) */
     SchedulerPass bool `json:"schedulerPass"`
+
+    /* 是否通过资源包规格额度上限校验。队列试算后按「副本数×规格GPU数」与额度剩余卡数比较，严格小于才通过；scale 侧无额度配置（allowed=false）时跳过校验视为通过。 (Optional) */
+    LimitedQuotaPass bool `json:"limitedQuotaPass"`
 }

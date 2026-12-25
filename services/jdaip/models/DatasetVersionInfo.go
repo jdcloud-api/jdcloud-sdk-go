@@ -148,4 +148,7 @@ type DatasetVersionInfo struct {
 
     /* 工作空间中的资源归属权限。 (Optional) */
     Permission string `json:"permission"`
+
+    /* （JPFS）File-Set文件集ID。 (Optional) */
+    FilesetId string `json:"filesetId"`
 }

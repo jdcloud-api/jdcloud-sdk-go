@@ -19,6 +19,7 @@ package apis
 import (
     "github.com/jdcloud-api/jdcloud-sdk-go/core"
     jdaip "github.com/jdcloud-api/jdcloud-sdk-go/services/jdaip/models"
+    common "github.com/jdcloud-api/jdcloud-sdk-go/services/common/models"
 )
 
 type DescribeDatasetsRequest struct {
@@ -51,7 +52,7 @@ type DescribeDatasetsRequest struct {
 `ownerUser`: 所有者名称，模糊匹配，支持单个。
 `ownerUserPin`: 所有者pin，精确匹配，支持多个。
  (Optional) */
-    Filters []jdaip.Filter `json:"filters"`
+    Filters []common.Filter `json:"filters"`
 }
 
 /*
@@ -102,7 +103,7 @@ func NewDescribeDatasetsRequestWithAllParams(
     workspaceId string,
     pageNumber *int,
     pageSize *int,
-    filters []jdaip.Filter,
+    filters []common.Filter,
 ) *DescribeDatasetsRequest {
 
     return &DescribeDatasetsRequest{
@@ -163,7 +164,7 @@ func (r *DescribeDatasetsRequest) SetPageSize(pageSize int) {
 `ownerUser`: 所有者名称，模糊匹配，支持单个。
 `ownerUserPin`: 所有者pin，精确匹配，支持多个。
 (Optional) */
-func (r *DescribeDatasetsRequest) SetFilters(filters []jdaip.Filter) {
+func (r *DescribeDatasetsRequest) SetFilters(filters []common.Filter) {
     r.Filters = filters
 }
 

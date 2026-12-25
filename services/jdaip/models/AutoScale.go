@@ -19,7 +19,8 @@ package models
 
 type AutoScale struct {
 
-    /* 最小副本数  */
+    /* 最小副本数。允许为 0（缩容到零）；须小于等于 maxReplicaCount
+  */
     MinReplicaCount int `json:"minReplicaCount"`
 
     /* 最大副本数  */
@@ -28,12 +29,10 @@ type AutoScale struct {
     /* 扩容延迟时间（秒） (Optional) */
     ScaleUpDelay *int `json:"scaleUpDelay"`
 
-    /* 缩容延迟时间（秒）。创建/更新时（scaleType=auto）必须在 30-3600，否则返回 400；
-存量低于 30 的规则查询时原值返回，不会被自动修正
- (Optional) */
+    /* 缩容延迟时间（秒）。创建或更新指标扩缩容规则时取值范围为 0～3600，允许显式传 0。 (Optional) */
     ScaleDownDelay *int `json:"scaleDownDelay"`
 
-    /* 自动扩缩容模式，仅 scaleType=auto 有效。缺省按 basic；
+    /* 自动扩缩容模式，仅 scaleType=auto 有效。省略 mode 时由推理服务按 basic 处理。
 basic 使用扁平阈值（*Threshold），advanced 使用 metrics 双阈值。
 查询时缺省值会补全返回
  (Optional) */
@@ -60,9 +59,10 @@ basic 使用扁平阈值（*Threshold），advanced 使用 metrics 双阈值。
     ScaleDownFactor *int `json:"scaleDownFactor"`
 
     /* advanced 双阈值指标，至少配置一项。key 白名单：
-cpu、gpu、memory、waitingRequestCount、timeToFirstTokenP99、tokenUsage、decodeTransferQueue。
+cpu、gpu、memory、waitingRequestCount、timeToFirstTokenP99、tokenUsage、decodeTransferQueue、qps。
 每项至少配置 scaleUp/scaleDown 之一，两者都配时 scaleUp 必须大于 scaleDown；
-未传与显式 0 含义不同（未传表示该方向不参与判断）
+未传与显式 0 含义不同（未传表示该方向不参与判断）。
+qps 仅支持开启 queue-proxy 的普通 Deployment / LeaderWorkerSet，PD/多角色及调试模式返回 400
  (Optional) */
     Metrics *interface{} `json:"metrics"`
 
@@ -93,4 +93,10 @@ cpu、gpu、memory、waitingRequestCount、timeToFirstTokenP99、tokenUsage、de
 仅 SGLang 的 PD 分离实例可启用，否则返回 400
  (Optional) */
     DecodeTransferQueueThreshold *int `json:"decodeTransferQueueThreshold"`
+
+    /* basic 模式下单副本目标 QPS（正整数启用，0 表示关闭）。
+表示每个扩缩容单位每秒处理的请求数；仅支持开启 queue-proxy 的普通 Deployment /
+LeaderWorkerSet，PD/多角色及调试模式返回 400
+ (Optional) */
+    QpsThreshold *int `json:"qpsThreshold"`
 }

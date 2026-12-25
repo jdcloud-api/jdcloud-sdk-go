@@ -24,4 +24,7 @@ type UpdateInferenceServiceSpec struct {
 
     /* 推理服务所有者pin。 (Optional) */
     OwnerUserPin *string `json:"ownerUserPin"`
+
+    /* 服务描述；不传时保持原值，传空字符串时清空描述。 (Optional) */
+    SvcDescription *string `json:"svcDescription"`
 }

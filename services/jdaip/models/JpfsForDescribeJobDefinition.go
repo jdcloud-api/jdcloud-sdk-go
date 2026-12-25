@@ -24,4 +24,14 @@ type JpfsForDescribeJobDefinition struct {
 **示例：** `fs-11******us`
  (Optional) */
     Id string `json:"id"`
+
+    /* 已保存的 JPFS 挂载点 ID。
+ (Optional) */
+    MountTargetId string `json:"mountTargetId"`
+
+    /* 已保存的 JPFS 文件集 ID。
+
+非空时文件集作为 PVC 根，对应存储空间的 `sourcePath` 原样回显并用于根内子目录；空路径或 `/` 表示根挂载。
+ (Optional) */
+    FilesetId string `json:"filesetId"`
 }

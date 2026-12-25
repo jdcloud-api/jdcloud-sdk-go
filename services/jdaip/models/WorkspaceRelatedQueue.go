@@ -33,6 +33,7 @@ type WorkspaceRelatedQueue struct {
 - finetune:精调实验
 - simulation:仿真任务
 - offlineTask:离线任务
+- offlineInference:离线推理
  (Optional) */
     QueueModules []string `json:"queueModules"`
 

@@ -31,7 +31,12 @@ type CreateInferenceRequest struct {
     /* 工作空间ID  */
     WorkspaceId string `json:"workspaceId"`
 
-    /* 创建推理服务的规格  */
+    /* 创建推理服务的规格。
+inferenceSpec.runtime.idleResourceEnabled、inferenceSpec.runtime.tidalResourceEnabled 分别为版本级闲时资源和潮汐资源使用开关，默认均为 false，允许同时开启。
+两个开关仅支持在顶层 runtime 配置，普通推理与多角色推理均统一作用于当前版本；resource 和各角色资源配置不支持这两个字段。
+闲时资源开启后使用 only 策略，仅非公共资源池下发，strict 队列生效；潮汐资源开启后下发工作负载顶层注解 volcano.sh/tidal-enabled=true、volcano.sh/tidal-role=consumer。
+允许通过滚动更新的 rolloutInferenceSpec.runtime 修改两个开关，未传的字段保留当前版本配置，显式 false 表示关闭；重启和扩缩容保留当前配置。
+  */
     InferenceSpec *jdaip.InferenceSpec `json:"inferenceSpec"`
 
     /* 日志采集配置 (Optional) */
@@ -44,7 +49,12 @@ type CreateInferenceRequest struct {
 /*
  * param regionId: 地域ID (Required)
  * param workspaceId: 工作空间ID (Required)
- * param inferenceSpec: 创建推理服务的规格 (Required)
+ * param inferenceSpec: 创建推理服务的规格。
+inferenceSpec.runtime.idleResourceEnabled、inferenceSpec.runtime.tidalResourceEnabled 分别为版本级闲时资源和潮汐资源使用开关，默认均为 false，允许同时开启。
+两个开关仅支持在顶层 runtime 配置，普通推理与多角色推理均统一作用于当前版本；resource 和各角色资源配置不支持这两个字段。
+闲时资源开启后使用 only 策略，仅非公共资源池下发，strict 队列生效；潮汐资源开启后下发工作负载顶层注解 volcano.sh/tidal-enabled=true、volcano.sh/tidal-role=consumer。
+允许通过滚动更新的 rolloutInferenceSpec.runtime 修改两个开关，未传的字段保留当前版本配置，显式 false 表示关闭；重启和扩缩容保留当前配置。
+ (Required)
  *
  * @Deprecated, not compatible when mandatory parameters changed
  */
@@ -70,7 +80,12 @@ func NewCreateInferenceRequest(
 /*
  * param regionId: 地域ID (Required)
  * param workspaceId: 工作空间ID (Required)
- * param inferenceSpec: 创建推理服务的规格 (Required)
+ * param inferenceSpec: 创建推理服务的规格。
+inferenceSpec.runtime.idleResourceEnabled、inferenceSpec.runtime.tidalResourceEnabled 分别为版本级闲时资源和潮汐资源使用开关，默认均为 false，允许同时开启。
+两个开关仅支持在顶层 runtime 配置，普通推理与多角色推理均统一作用于当前版本；resource 和各角色资源配置不支持这两个字段。
+闲时资源开启后使用 only 策略，仅非公共资源池下发，strict 队列生效；潮汐资源开启后下发工作负载顶层注解 volcano.sh/tidal-enabled=true、volcano.sh/tidal-role=consumer。
+允许通过滚动更新的 rolloutInferenceSpec.runtime 修改两个开关，未传的字段保留当前版本配置，显式 false 表示关闭；重启和扩缩容保留当前配置。
+ (Required)
  * param logCollectConfig: 日志采集配置 (Optional)
  * param extend: 推理服务扩展信息（如用户标签、资源组、关联产品等） (Optional)
  */
@@ -118,7 +133,12 @@ func (r *CreateInferenceRequest) SetRegionId(regionId string) {
 func (r *CreateInferenceRequest) SetWorkspaceId(workspaceId string) {
     r.WorkspaceId = workspaceId
 }
-/* param inferenceSpec: 创建推理服务的规格(Required) */
+/* param inferenceSpec: 创建推理服务的规格。
+inferenceSpec.runtime.idleResourceEnabled、inferenceSpec.runtime.tidalResourceEnabled 分别为版本级闲时资源和潮汐资源使用开关，默认均为 false，允许同时开启。
+两个开关仅支持在顶层 runtime 配置，普通推理与多角色推理均统一作用于当前版本；resource 和各角色资源配置不支持这两个字段。
+闲时资源开启后使用 only 策略，仅非公共资源池下发，strict 队列生效；潮汐资源开启后下发工作负载顶层注解 volcano.sh/tidal-enabled=true、volcano.sh/tidal-role=consumer。
+允许通过滚动更新的 rolloutInferenceSpec.runtime 修改两个开关，未传的字段保留当前版本配置，显式 false 表示关闭；重启和扩缩容保留当前配置。
+(Required) */
 func (r *CreateInferenceRequest) SetInferenceSpec(inferenceSpec *jdaip.InferenceSpec) {
     r.InferenceSpec = inferenceSpec
 }
@@ -146,4 +166,9 @@ type CreateInferenceResponse struct {
 
 type CreateInferenceResult struct {
     InferenceId string `json:"inferenceId"`
+    PurchaseId string `json:"purchaseId"`
+    GatewayResourceId string `json:"gatewayResourceId"`
+    PurchaseState string `json:"purchaseState"`
+    BuyId string `json:"buyId"`
+    OrderNo string `json:"orderNo"`
 }

@@ -19,6 +19,9 @@ package models
 
 type Cluster struct {
 
+    /* Kubernetes集群版本。 (Optional) */
+    Cluster_version string `json:"cluster_version"`
+
     /* 集群ID (Optional) */
     Id string `json:"id"`
 

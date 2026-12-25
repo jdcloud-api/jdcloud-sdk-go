@@ -34,8 +34,8 @@ type UpdatePoolSpec struct {
     /* 资源池类型。`public` 为公共资源池，`exclusive` 为专享公共池。 (Optional) */
     PoolType string `json:"poolType"`
 
-    /* 资源池规格类型。 (Optional) */
-    Category string `json:"category"`
+    /* 资源池包含的规格类型，不传则不修改。 (Optional) */
+    Categories []string `json:"categories"`
 
     /* 资源池物理可用区列表。 (Optional) */
     PoolAzs []string `json:"poolAzs"`

@@ -22,6 +22,6 @@ type CronScale struct {
     /* Cron表达式，支持标准的5字段格式（分 时 日 月 周）  */
     CronExpr string `json:"cronExpr"`
 
-    /* 期望副本数  */
+    /* 期望副本数。允许为 0（定时缩容到零）  */
     DesiredReplicas int `json:"desiredReplicas"`
 }

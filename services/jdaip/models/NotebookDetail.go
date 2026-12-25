@@ -294,4 +294,10 @@ type NotebookDetail struct {
 - SSH连接地址
  (Optional) */
     SshSpec SshConnectionInfo `json:"sshSpec"`
+
+    /* 用户通知投递配置列表（event → channels 映射） (Optional) */
+    UserNotifyConfig []DescribeNotebookUserNotifyConfig `json:"userNotifyConfig"`
+
+    /* Notebook实例关联的产品，未绑定时为空。 (Optional) */
+    Product ProductBindingForNotebook `json:"product"`
 }

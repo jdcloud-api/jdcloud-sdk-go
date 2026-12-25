@@ -34,8 +34,11 @@ type JpfsDetailForJob struct {
  (Optional) */
     MountTargetId string `json:"mountTargetId"`
 
-    /* jpfs 源路径。示例：/data/d1。 (Optional) */
+    /* jpfs 卷内源路径。示例：/data/d1。filesetId 非空时仍保留该路径，作为文件集卷内的子路径。 (Optional) */
     SourcePath string `json:"sourcePath"`
+
+    /* JPFS 文件集 ID。指定对应卷的文件集，sourcePath 继续作为卷内子路径。 (Optional) */
+    FilesetId string `json:"filesetId"`
 
     /* 挂载点配置。示例：/mnt/ws/jpfs-1。
 建议挂载到/mnt/开头的路径下，不支持挂载到系统目录。

@@ -1,23 +1,76 @@
 # 更新历史 #
 
-API版本：1.0.14
+
+API版本：1.0.65
 
 | 发布时间       | 版本号   | 更新           | 说明                                   |
 |------------|-------|--------------|--------------------------------------|
+| 2026-12-24 | 1.0.65 | 调整推理扩缩容参数 | `createInferenceScale` 和 `updateInferenceScale` 仅在 `scaleType=auto` 时要求传入 `autoScale`。移除 `mode` 的网关默认值，省略时由推理服务按 basic 处理。缩容延迟 `scaleDownDelay` 下限由 30 秒调整为 0 秒。 |
+| 2026-12-24 | 1.0.64 | 管理端推理列表补充服务所有者和产品信息 | `adminDescribeInferences` 的 `AdminInferenceInfo` 新增 `ownerUser`、`ownerUserPin` 和 `product`。未关联产品时不返回 `product`。 |
+| 2026-12-23 | 1.0.63 | 离线推理支持公共池子队列及停止态修改队列与规格 | * `offlineInferenceResourceSpec` 的 `queueId`/`logicAzCode`/`hpcClusterName` 补充公共池 GPU/异构子队列（`queue-xxx`）语义说明；* `updateOfflineInferenceResource` 入参 `updateOfflineInferenceResourceSpec` 新增可选 `resource`（`$ref: offlineInferenceResourceSpec`），支持停止态整体更换队列与资源规格（收费池内可互换、私有池内可换，禁止跨收费池/私有池及切入安全池） |
+| 2026-12-23 | 1.0.62 | 准备对外发布接口scaleInference|
+| 2026-12-23 | 1.0.61 | 新增保障包实例规格用量查询接口 | * 新增内部接口 describePackageFlavorUsage（GET /packageFlavorUsage），传入地域、队列和单个 resourcePackFlavor，反查全部关联实例并逐实例查询已用卡数；响应为 result.flavors[].flavorId/usedCardCount，保留小数和零值，任一查询失败时整体报错。新增 packageFlavorUsage、instanceFlavorUsage 模型，归入 PromisePackage。 |
+| 2026-12-23 | 1.0.60 | 离线推理支持自定义镜像地址与私有仓库凭据 | * 创建入参 `offlineInferenceImageSpec` 的 `imageId`、`imageSource` 改为条件可选，`imageSource` 枚举新增 `custom`，新增 `imageUrl`、`registryUser`、`registryPass`；* 列表与详情出参 `offlineInferenceImage` 的 `imageSource` 枚举新增 `custom`，新增 `registryUser`（仅回显用户名，不回显密码） |
+| 2026-12-22 | 1.0.59 | 接口变更 | * adminFlavor 模型新增 `normBilling`（标准计费项列表）和 `deductBilling`（抵扣计费项列表）字段，无关联计费项时为 null，用于 admin DescribeFlavor 返回规格关联的计费项信息 |
+| 2026-12-21 | 1.0.58 | 离线推理支持日志采集配置 | * 创建入参 `offlineInferenceSpec` 新增可选 `logCollectConfig`（引用 `LogCollect.yaml#/definitions/logCollectConfig`），详情出参 `offlineInferenceDetail` 新增 `logCollectConfig`（引用 `LogCollect.yaml#/definitions/logCollectConfigDetail`） |
+| 2026-12-21 | 1.0.57 | 接口变更 | * 计费项关联模型改回按 `billingName` 定位：updateBillingItem、deleteBillingItem 路径参数由 `{resourcePackFlavor}` 改回 `{billingName}`；* 恢复 `billingName` 启用记录内唯一性约束，重复返回 4091/BILLING_ITEM_ALREADY_EXISTS；updateBillingItem 删除 `newBillingName` 字段，恢复 4091 错误块；* `resourcePackFlavor` 改为可空（nullable），createBillingItem、updateBillingItem、adminBillingItem、flavorBillingDetail、resource 均标注可空；* 新增 `resourcePackName`（资源包名称）字段：createBillingItemSpec、updateBillingItemSpec、adminBillingItem、flavorBillingDetail、resource 模型均新增；* updateBillingItemByIdSpec 的 `billingName` 描述同步改为启用记录内唯一；* batchBindFlavorResourcePackFlavor 入参 `resourcePackFlavor` 约束措辞调整为"须已关联计费项配置"；* describeResourcePack、describeFlavorBillingItems、describeFlavorBillingDetails、describeBillingItems 示例同步补 `resourcePackName` 字段 |
+| 2026-12-21 | 1.0.56 | 离线推理移除总超时并支持闲时/潮汐资源 | * 移除离线推理创建、修改配置（:resource）、列表及详情中的 `timeoutHours` 与 `expireTime` 字段及 `startOfflineInference` 的总超时校验说明；* 创建入参 `offlineInferenceResourceSpec` 与列表/详情出参 `offlineInferenceResource` 新增 `idleResourceEnable`（是否使用闲时资源）和 `tidalResourceEnable`（是否使用潮汐资源）字段 |
+| 2026-12-19 | 1.0.55 | 新增九数池化包退订接口 | * 新增用户侧接口 unsubscribeAidcPoolInstance（POST /aidcPoolInstances/{instanceId}:unsubscribe，确认运营推送的退订）；* 新增运营侧接口 unsubscribeAidcPoolInstancePush（POST /api/admin/aidcPoolInstances/{instanceId}:unsubscribe，推送退订），新增模型 unsubscribeAidcPoolInstancePushSpec |
+| 2026-12-19 | 1.0.54 | 新增保障包查询接口 | * 新增 describeLimitedPackagePurchaseQuota、describeLimitedFlavorUsageQuota；路径分别为 limitedPackagePurchaseQuota、limitedFlavorUsageQuota，主账号从网关身份头解析，购买查询仅传cardModel，使用查询传queueId和cardModel。  包编码授权、过滤、库存匹配、再次购买/续接及计费额度关联统一使用 package_type，不再按 instanceSpec 匹配。 两个额度查询及返回模型统一归入 PromisePackage，生成SDK沿用资源包模块。 * 新增内部接口 describePurchasedPackageSpecs，按地域、节点池和GPU型号查询全部购买队列的配比及已购卡数；仅统计 status=1、active/waiting_active，不额外按有效期过滤。接口及 queuePurchasedSpecs、purchasedSpec 模型归入 PromisePackage；响应结构为 result.queues[].specs[]，成功示例展示多个队列及单队列多种配比；使用 # 标签区分成功、无购买及失败。 |
+| 2026-12-19 | 1.0.53 | 接口变更 | * describeResourcePack 出参移除 `cpuPerGpu` 字段：`resourcePackFlavor` 删除该字段（试算参数改走 scale 侧 podFlavors，出参不再提供该比值）；* updateBillingItemById 路径由 `/billingItems/byId/{id}` 调整为 `/billingItems/{id}/update`（仅路径变更，参数与行为不变，原路径不满足网关路径参数校验规则） |
+| 2026-12-19 | 1.0.52 | 接口变更 | * describeResourcePack 出参 `cpuPerGpu` 从资源层下沉到规格明细（`resourcePackFlavor`）内：`resource` 删除该字段，`resourcePackFlavor` 新增该字段（该规格 cpu/gpu 比值，gpu 为 0 时返回 0） |
+| 2026-12-19 | 1.0.51 | 接口变更 | * describeResourcePack 出参 `resourcePackPool` 新增 `poolId`（节点池ID，同组多池合并时取排序后的首个池；同 category+zoneId+hpcCluster 组内实际仅一个节点池） |
+| 2026-12-18 | 1.0.50 | 新增接口 | * 新增 updateBillingItemById 接口（PUT /public-pool/{regionId}/api/admin/billingItems/byId/{id}）：按主键全量修改计费项配置，用于运维数据修复，`billingName`、`resourcePackFlavor` 全量覆盖，`normBilling`、`deductBilling` 不传不改；id 不存在返回 4042/BILLING_ITEM_NOT_FOUND，`resourcePackFlavor` 与其他启用中计费项重复时返回 4091/BILLING_ITEM_ALREADY_EXISTS；* 新增 `updateBillingItemByIdSpec` 模型（`billingName`、`resourcePackFlavor` 必填，两个列表可选）；* 计费项去重口径调整：`billing_name` 允许重名（创建与改名均不按 `billing_name` 判重），4091/BILLING_ITEM_ALREADY_EXISTS 改为按 `resourcePackFlavor` 判重，updateBillingItem 删除该错误响应；* updateBillingItem、deleteBillingItem 改为按 `resourcePackFlavor` 定位，路径参数由 `{billingName}` 改为 `{resourcePackFlavor}` |
+| 2026-12-18 | 1.0.49 | 接口变更 | * 公共池规格与计费项的关联字段对齐代码：createFlavor、updateFlavor 入参与 adminFlavor 出参的 `billingName` 改为 `resourcePackFlavor`（规格与计费项通过该标识单值关联，未配置为空串），describeFlavorConfigs 新增 `resourcePackFlavor` 过滤参数；* batchBindFlavorResourcePackFlavor 的 `resourcePackFlavor` 补充格式约束（由字母、数字、下划线、点、中划线组成，长度 1-50 个字符），`flavorIds` 补充元素不可重复；* describeResourcePack 说明修正（可售算力来自 Scale 实时查询、queueId 取 Scale 节点池层级返回的用户父队列、未关联计费项的规格组不返回）；* describeNodePoolResource 的 `gpuQuotas` 补充卡型过滤说明（无可见规格或规格均未关联计费项的卡型不返回）；* describeFlavorBillingItems、describeFlavorBillingDetails 说明修正（按规格 `resourcePackFlavor` 反查计费项，未匹配到计费项时 `billingName` 为空串、两个列表为空数组，`resourcePackFlavor` 原样返回）；* createBillingItem 的 `resourcePackFlavor` 补充创建后不可修改说明；* describeFlavorSoldInfo 的 `flavorSoldInfoSpec` 补齐 `queueId` 字段（1.0.45 已声明的入参，此前模型缺失） |
+| 2026-12-18 | 1.0.48 | 接口变更 | * 资源包规格关联模型调整：flavor 与 billing_item 通过 `resource_pack_flavor` 单值关联，billing_item 侧 `resource_pack_flavors` JSON 数组废弃；describeResourcePack 出参 `resource` 的 `resourcePackFlavors`（数组）改为 `resourcePackFlavor`（单值，未配置返回空串）；createBillingItem、describeBillingItems、describeFlavorBillingItems、describeFlavorBillingDetails 的 `resourcePackFlavors` 同步改为 `resourcePackFlavor` 单值；`resourcePackFlavor` 在创建时设定、创建后不可修改，updateBillingItem 入参不再包含该字段，计费名称可通过新增的 `newBillingName` 变更（计费名称允许重名）；batchBindFlavorBillingName 更名为 batchBindFlavorResourcePackFlavor（路径 `/flavors:batchBindBillingName` 改为 `/flavors:batchBindResourcePackFlavor`），入参 `billingName` 改为 `resourcePackFlavor`，`succeededFlavorIds`/`failedItems` 结构不变 |
+| 2026-12-18 | 1.0.47 | 接口变更 | * describeResourcePack 的出参 `resource` 模型新增 `cpuPerGpu`（CPU数每GPU，取该计费名称下首个可购规格的 cpu/gpu 比值，同一计费名称下取值恒定，gpu 为 0 时返回 0） |
+| 2026-12-18 | 1.0.46 | 接口变更 | * describeNodePoolResource 出参结构重构：由 nodePools[]{resources[]} 改为 zones[]{clusters[]{hpcClusterName,hpcClusterId,poolId,poolName,gpuQuotas,cpuQuota}}（可用区→物理集群两层，节点池平铺）；新增 hpcClusterId 字段（取 scale GetNodePool hpcCluster） |
+| 2026-12-17 | 1.0.45 | 接口变更 | * describeFlavorSoldInfo 入参新增 `queueId`（可选，仅 poolType=public 时生效）；公共池队列后续不由本仓库维护，公共池场景直接用传参 queueId 定位队列，共享池逻辑不变 |
+| 2026-12-17 | 1.0.45 | 新增九数池化包接口 | * 新增用户侧接口 describeAidcPoolInstances、describeAidcPoolInstance、createAidcPoolOrder、updateAidcPoolInstanceTagsOth、updateAidcPoolInstanceRemark（前缀 /metering-regions/{regionId}）；* 新增运营侧接口 describeAidcPoolInstancesAdmin、createAidcPoolInstance、describeAidcPoolInstanceAdmin、cancelAidcPoolInstancePush、changeAidcPoolInstance、describeAidcPoolInstanceSNs、replaceAidcPoolInstanceSNs、appendAidcPoolInstanceSNs、cancelAidcPoolOrder、describeAidcPoolOrders、describeAidcPoolOrder（前缀 /metering-regions/{regionId}/api/admin） |
+| 2026-12-17 | 1.0.44 | 新增接口 | * 新增 describePublicFlavorsByQueuePre 接口（GET /public-pool/{regionId}/publicFlavorsByQueuePre，无参，返回公共池导航树：分类→可用区→节点池，物理集群作为节点池属性，不含规格）；* 新增 describePublicFlavorsByQueue 接口（GET /public-pool/{regionId}/publicFlavorsByQueue，入参 queueId+category，按公共叶子队列查可用规格并试算，返回结构与 describeFlavors 对齐 categoryFlavors→zoneFlavors→flavor） |
+| 2026-12-16 | 1.0.43 | 接口变更 | * describeFlavorBillingDetails 出参 `flavorBillingDetail` 新增 `deviceModel` 字段（GPU设备名，取 flavor 表 gpu_device_name） |
+| 2026-12-15 | 1.0.42 | 接口变更 | * describeNodePoolResource 出参由 physicClusters 改为 resources（按AZ维度展开）；删除 `physicCluster` 模型，新增 `nodePoolResourceItem` 模型（含 `zoneId`/`zoneType` 字段），`nodePoolResource` 的 `physicClusters` 字段更名为 `resources`，引用改为 `nodePoolResourceItem` |
+| 2026-12-15 | 1.0.41 | 接口变更 | * describeNodePoolResource 出参从可售量改为配额结构（调 GetNodePool 而非 availableGpuResources）；删除 `nodePoolResource` 模型，`nodePoolResourcePool` 改为各池独立配额不合并，新增 `nodePoolQuota`/`nodePoolGpuQuota`/`nodePoolCpuQuota`/`quota` 模型 |
+| 2026-12-15 | 1.0.40 | 在线服务自动扩缩容支持 QPS，且副本下限允许为 0 | * `autoScale` 新增 basic `qpsThreshold`，advanced `metrics.qps`；仅支持开启 queue-proxy 的普通 Deployment / LeaderWorkerSet，PD/多角色及调试模式返回 400；`minReplicaCount` 与 cron `desiredReplicas` 下限由 1 调整为 0（允许缩容到零） |
+| 2026-12-15 | 1.0.39 | 新增接口 | * 新增 describeNodePoolResource 接口（用于 scale 侧创建用户父队列，出参简化不含规格明细） |
+| 2026-12-14 | 1.0.38 | 接口变更 | * describeResourcePack 出参结构重构为 `resourcePackPool`，按 category+zoneId+hpcCluster 分组，同组多池合并；删除 `resourcePackQueue`/`resourceZone` 模型，result 由 `queue` 改为 `pools` 数组 |
+| 2026-12-14 | 1.0.37 | 离线推理分组结构优化及超时/通知/驱逐契约 | * 创建入参（`offlineInferenceSpec`）及列表/详情出参（`offlineInferenceInfo`、`offlineInferenceDetail`）按 `image`、`model`、`resource` 分组重构（`logicAzCode`、`hpcClusterName`、`taskPriority`、`nodeAffinities`、`groups`、`queuingTimeoutMinutes` 收口进 `resource`）；* 新增 `timeoutHours`、`expireTime` 与普通状态短信订阅 `userNotifyConfig`（创建与停止态 `:resource` 修改均支持）；* `startOfflineInference` 补充总超时未到期校验说明；* 新增内部逐 Pod 驱逐接口 `evictOfflineInference`（`POST /offlineInference/{resourceId}:evict`）并统一文案为“离线推理” |
+| 2026-12-12 | 1.0.36 | 新增保障包接口 | * 新增 `createPromisePackage`、`describePromisePackages`、`describePromisePackage`、`repurchasePromisePackage`、`renewPromisePackage`。 |
+| 2026-12-11 | 1.0.35 | 接口变更 | * describeResourcePack 出参字段调整（gpuModels→resources、gpuModelName→billingName、计费字段替换）；* batchBindFlavorBillingName 改为精确匹配（flavorIdPrefixes→flavorIds） |
+| 2026-12-11 | 1.0.34 | 离线推理支持产品绑定、环境变量与停止态修改配置 | * 新增 `updateOfflineInferenceProduct`（`PUT /offlineInference/{resourceId}/product`）与 `updateOfflineInferenceResource`（`PUT /offlineInference/{resourceId}:resource`）；`createOfflineInference` 与详情/列表补齐 `product`、`envs` 字段 |
+| 2026-12-10 | 1.0.33 | 计费名称重命名及计费项接口调整 | * 计费名称字段 `deviceModel` 重命名为 `billingName`，路径 `/billingItems/{deviceModel}` 同步改为 `/billingItems/{billingName}`，批量绑定接口 `batchBindFlavorDeviceModel` 更名为 `batchBindFlavorBillingName`（路径同步改为 `/flavors:batchBindBillingName`），为向后不兼容变更；新增规格计费项配置视图查询接口 `describeFlavorBillingDetails`；`batchBindFailureItem` 的 `code` 由整数错误码调整为字符串错误标识（如 `FLAVOR_NOT_FOUND`）；`describeBillingItems`、`describeFlavorBillingDetails` 的 `pageSize` 默认值由 20 调整为 10；`billingName` 补充取值范围：由字母、数字、下划线、中划线组成，长度 1-50 个字符 |
+| 2026-12-10 | 1.0.32 | 新增接口 | * 新增 describeResourcePack 接口 |
+| 2026-12-10 | 1.0.31 | 新增接口 | * 新增按规格查询计费项接口 describeFlavorBillingItems 及计费项管理接口 createBillingItem、describeBillingItems、updateBillingItem、deleteBillingItem；规格模型新增 deviceModel 字段；新增批量绑定设备型号（支持规格 ID 前缀匹配）接口 batchBindFlavorDeviceModel |
+| 2026-12-09 | 1.0.30 | 在线服务模型支持 JPFS fileset | * createInference、rolloutInference 的 `models` 新增可选 `filesetId`；`filesetId` 非空时要求 `modelId`、`modelVersion`，且 `source` 仅允许省略或 `self`，`modelPath` 可省略并由服务端反查存储信息覆盖；`filesetId` 为空时 `modelPath` 仍必填 |
+| 2026-12-09 | 1.0.29 | 完善离线批量推理接口契约 | * 新增 `startOfflineInference` 启动接口，状态枚举对齐 `queuing`/`pending`；列表与详情补齐 `workspaceId`、`taskId`、`progress`、`doneFiles`、`totalFiles`、`runningTimeInSec`、`completionTime`、`modelName`、`groups`、`logicalQueueId`、`failureType`；`getOfflineInferenceLogs` 对外开放并修正 `taskPriority`/`name` 校验范围 |
+| 2026-12-04 | 1.0.28 | 新增离线批量推理接口 | 创建、列表、管理列表、详情、修改、停止、删除、事件、Pod 和 SSE 日志。创建支持模型资产与分组 IO 配置。 |
+| 2026-12-03 | 1.0.27 | 变更配置接口支持绑定/换绑产品 | * updateResourceProperties 的 `updateResourcePropertiesParam`、updateSimulation 的 `updateSimulationSpec` 新增可选 `product`（绑定/换绑，传 null 不修改、不支持传空值解绑）；产品绑定入参只要求 productId 必填，productName/bgbu 改为可选项且以产品门户返回值为准 |
+| 2026-12-01 | 1.0.26 | Notebook与具身仿真支持产品绑定 | * createNotebook 的 `notebookSpec`、createSimulation 的 `simulationSpec` 新增可选 `product`（productId、productName、bgbu 三字段必须同时传递）；describeNotebooks/describeNotebook 的 `notebookInfo`、`notebookDetail` 与 describeSimulations/describeSimulation 的 `simulationInfo`、`simulationDetail` 新增 `product` 返回，未绑定时为空；新增 updateNotebookProduct、updateSimulationProduct 换绑接口，不支持传空值解绑 |
+| 2026-11-23 | 1.0.25 | 修复快速开始查询与保存合同 | * 模型/GPU数组改为连续编号query说明与示例，；引用允许未选分支省略/null并保留有效值二选一；Catalog必填非null及false/空串/空数组合法；模型名、字段类型、required成员、operationId和URL不变 |
+| 2026-11-19 | 1.0.24 | 调整快速开始模板说明文档传参 | * descriptionUrl 改为直接传入并保存 Markdown 原文，不再表示 OSS／HTTP URL；创建、编辑及业务／运营详情模型与示例同步调整 |
+| 2026-11-18 | 1.0.23 | 性能分析任务新增集群可视化结果返回 | * describeProfilingTask 的 `profilingTaskDetail` 新增 `clusterVisualizationUrl`（集群聚合可视化结果预签名URL，有效期60秒、每次调用重新签发）；`profilingInstanceCollectInfo` 新增 `visualizationStatus`，并补齐 `ip`、`nodeIp`、`analysisStatus` 定义；新增 `needPage` 查询参数，filters 补充 `ip`、`nodeIp` 精确匹配；任务状态枚举 `completed` 更正为 `success` |
+| 2026-11-18 | 1.0.22 | 拆分业务与运营模板列表、详情查询、推荐位获取接口 | * 新增AdminDescribeQuickStartTemplates等|
+| 2026-11-17 | 1.0.21 | 新增运营后台自定义模板接口定义 | * 新增9个模板接口、2个Catalog接口；支持草稿／发布生命周期、微秒更新时间锁、原子选项配置与推荐位； |
+| 2026-11-17 | 1.0.20 | 已有专属网关服务创建新版本直接返回订单信息 | * createInference 对已有 Service 的 v2 及后续版本不再创建专属网关草稿，直接返回推理服务订单的 `buyId` 和 `orderNo` |
+| 2026-11-12 | 1.0.19 | 公共池/共享池支持推理服务与专属网关组合购买 | * createInference 返回 `purchaseId`、`inferenceId`、`gatewayResourceId` 和 `purchaseState`；createInferenceDedicatedGateway 的 `inferenceDedicatedGatewaySpec` 新增 `purchaseId`，并返回统一支付使用的 `buyId`、`orderNo` 和购买状态 |
+| 2026-11-11 | 1.0.18 | 性能分析任务新增AI诊断能力 | * 新增 createAiAnalysis 接口，异步触发 AI 性能诊断（单任务上限3次，仅成功计数）；describeProfilingTask 的 `profilingTaskDetail` 新增 `aiDiagnosisStatus`、`aiDiagnosis`、`aiDiagnosisModel`、`aiDiagnosisTime`、`aiAnalysisTimes` |
+| 2026-11-04 | 1.0.17 | 调整管理员跨租户科技数据集查询返回 | * adminDescribeDssNotebooks 和 adminDescribeDssJobs 的 `dssDatasetIds` 调整为 `dssDatasets`，返回 `dssId` 与 `dssVersion` |
+| 2026-10-30 | 1.0.16 | 新增管理员跨租户科技数据集训练任务查询接口 | * 新增 adminDescribeDssJobs 接口，支持按多个 `dssDatasetId` 精确过滤、按Job聚合及稳定分页 |
+| 2026-10-30 | 1.0.15 | 新增管理员跨租户科技数据集Notebook查询接口 | * 新增 adminDescribeDssNotebooks 接口，支持按多个 `dssDatasetId` 精确过滤、按Notebook聚合及稳定分页 |
 | 2026-10-21 | 1.0.14 | 新增在线服务版本列表接口 | * 新增 describeServiceVersions 产品侧接口，支持按 `ownerUserPin` 精确过滤服务所有者，并在服务权限过滤后返回稳定分页的服务版本列表 |
 | 2026-10-20 | 1.0.13 | advanced 扩缩信号系数可配 | * `autoScale` 新增 `scaleUpFactor` / `scaleDownFactor`（百分比整数，如 150/40；advanced 必填；服务端换算为 1.5/0.4 写入 HPA formula） |
 | 2026-10-15 | 1.0.12 | 在线服务自动扩缩容支持双阈值 | * createInferenceScale / updateInferenceScale 的 `autoScale` 新增 `mode`、`scaleUpOperator`、`scaleDownOperator`、`metrics`（ScaleMetric 双阈值）、`roles`（预留）、`tokenUsageThreshold`、`decodeTransferQueueThreshold`；`scaleDownDelay` 创建/更新下限调整为 30；describeInferenceScale 读回时补全 mode / operator 缺省值 |
 | 2026-10-13 | 1.0.11 | 训练任务支持科技数据集 | * CreateJob 新增 `techDatasets` 创建参数；DescribeJob 新增包含 `storage` 的 `techDatasets` 挂载信息，固定使用 OSS 并只读挂载 |
 | 2026-10-08 | 1.0.10 | Notebook支持科技数据集 | * CreateNotebook、UpdateResourceProperties 的 `techDatasets` 由服务端查询存储信息；DescribeNotebook 固定返回 `storageType=oss`、只读且不暴露存储地址 |
-| 2026-09-20 | 1.0.9 | 新增批量训练任务契约 | * 训练任务新增 `batch` 类型、`minAvailable`、`partial-success`、副本统计及实例尝试字段 |
-| 2025-04-17 | 1.0.0 | 初始化          | * 初始化                                |
-| 2026-03-25 | 1.0.1 | 更新在线服务的一些接口  | * 更新已有接口和对外发布descirbeInferencePods接口 |
-| 2026-04-17 | 1.0.2 | 更新在线服务QPS能力  | * 新增更新服务QPS接口；推理服务列表/详情与服务详情新增qps字段  |
-| 2026-04-29 | 1.0.3 | 资源队列增加调度策略属性 | *  aistack: 创建资源队列可指定调度策略；增加更新调度策略接口 |
-| 2026-08-19 | 1.0.4 | AI训练支持共享资源池 | * 训练任务支持 `joybuilder-exclusive-queue`；共享池创建任务时 `taskPriority` 必填 |
-| 2026-08-20 | 1.0.5 | 在线服务支持产品绑定 | * 创建服务支持指定产品；服务列表和详情返回产品信息；新增更新产品绑定接口 |
-| 2026-08-28 | 1.0.6 | 新增节点、节点池、队列相关接口 | * 新增节点、节点池、队列的获取和列表接口 |
-| 2026-08-31 | 1.0.7 | 在线服务支持智能路由与专属网关 | * 新增 serviceType、smartRouterConfig、EPP 规格及专属网关地址字段 |
-| 2026-08-31 | 1.0.8 | 对外发布启动、停止节点接口 | * 对外发布启动、停止节点接口 |
-| 2026-10-15 | 1.0.9 | 对外发布队列相关接口 | * 对外发布队列相关接口 |
+| 2026-09-20 | 1.0.9  | 新增批量训练任务契约 | * 训练任务新增 `batch` 类型、`minAvailable`、`partial-success`、副本统计及实例尝试字段 |
+| 2025-04-17 | 1.0.0  | 初始化          | * 初始化                                |
+| 2026-03-25 | 1.0.1  | 更新在线服务的一些接口  | * 更新已有接口和对外发布descirbeInferencePods接口 |
+| 2026-04-17 | 1.0.2  | 更新在线服务QPS能力  | * 新增更新服务QPS接口；推理服务列表/详情与服务详情新增qps字段  |
+| 2026-04-29 | 1.0.3  | 资源队列增加调度策略属性 | *  aistack: 创建资源队列可指定调度策略；增加更新调度策略接口 |
+| 2026-08-19 | 1.0.4  | AI训练支持共享资源池 | * 训练任务支持 `joybuilder-exclusive-queue`；共享池创建任务时 `taskPriority` 必填 |
+| 2026-08-20 | 1.0.5  | 在线服务支持产品绑定 | * 创建服务支持指定产品；服务列表和详情返回产品信息；新增更新产品绑定接口 |
+| 2026-08-28 | 1.0.6  | 新增节点、节点池、队列相关接口 | * 新增节点、节点池、队列的获取和列表接口 |
+| 2026-08-31 | 1.0.7  | 在线服务支持智能路由与专属网关 | * 新增 serviceType、smartRouterConfig、EPP 规格及专属网关地址字段 |
+| 2026-08-31 | 1.0.8  | 对外发布启动、停止节点接口 | * 对外发布启动、停止节点接口 |
+| 2026-10-15 | 1.0.9  | 对外发布队列相关接口 | * 对外发布队列相关接口 |
 | 2026-10-27 | 1.0.10 | 对外发布OSS的列表接口 | * 对外发布OSS的列表接口 |

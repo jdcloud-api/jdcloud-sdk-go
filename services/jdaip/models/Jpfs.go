@@ -96,4 +96,7 @@ type Jpfs struct {
 
     /* 更新时间，Unix秒 (Optional) */
     UpdateTime int64 `json:"updateTime"`
+
+    /* 当前活动扩容任务；没有活动任务时返回最近一次扩容结果；从未扩容时不返回 (Optional) */
+    ResizeInfo JpfsResizeInfo `json:"resizeInfo"`
 }

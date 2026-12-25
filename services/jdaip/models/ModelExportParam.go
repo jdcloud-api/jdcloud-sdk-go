@@ -24,11 +24,13 @@ type ModelExportParam struct {
 
     /* 导出目录，指定安全存储output下的子目录。
 
-**默认值：** 不传时默认为 `/output/`。
+**运行中任务：** 必须指定 `/output` 下的具体子目录。
 
-**约束：** 必须以 `/output/` 为前缀。
+**其他可导出状态：** 不传时默认为 `/output/`。
 
-**示例：** `/output/my-model/`
+**约束：** 必须位于 `/output` 目录下，不支持路径越界。
+
+**示例：** `/output/checkpoint-1000/`
  (Optional) */
     ExportDir *string `json:"exportDir"`
 

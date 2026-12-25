@@ -19,6 +19,7 @@ package apis
 import (
     "github.com/jdcloud-api/jdcloud-sdk-go/core"
     jdaip "github.com/jdcloud-api/jdcloud-sdk-go/services/jdaip/models"
+    common "github.com/jdcloud-api/jdcloud-sdk-go/services/common/models"
 )
 
 type DescribeDatasetVersionsRequest struct {
@@ -50,7 +51,7 @@ type DescribeDatasetVersionsRequest struct {
 `cfsVpcIds`: cfsVpcId数组，支持多个
 `states`: 资源状态数组，支持多个，取值范围：[`running`, `success`, `failed`]
  (Optional) */
-    Filters []jdaip.Filter `json:"filters"`
+    Filters []common.Filter `json:"filters"`
 }
 
 /*
@@ -102,7 +103,7 @@ func NewDescribeDatasetVersionsRequestWithAllParams(
     datasetId string,
     pageNumber *int,
     pageSize *int,
-    filters []jdaip.Filter,
+    filters []common.Filter,
 ) *DescribeDatasetVersionsRequest {
 
     return &DescribeDatasetVersionsRequest{
@@ -164,7 +165,7 @@ func (r *DescribeDatasetVersionsRequest) SetPageSize(pageSize int) {
 `cfsVpcIds`: cfsVpcId数组，支持多个
 `states`: 资源状态数组，支持多个，取值范围：[`running`, `success`, `failed`]
 (Optional) */
-func (r *DescribeDatasetVersionsRequest) SetFilters(filters []jdaip.Filter) {
+func (r *DescribeDatasetVersionsRequest) SetFilters(filters []common.Filter) {
     r.Filters = filters
 }
 

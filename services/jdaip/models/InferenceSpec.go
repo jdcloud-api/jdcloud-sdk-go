@@ -43,7 +43,7 @@ type InferenceSpec struct {
     /* 推理服务所需资源（如：CPU， 内存等）。非多角色分离模式时，该字段为必填项 (Optional) */
     Resource *Resource `json:"resource"`
 
-    /* 推理服务运行环境（如：镜像，命令行，环境变量等）  */
+    /* 推理服务运行环境（如：镜像，命令行，环境变量等）。  */
     Runtime *Runtime `json:"runtime"`
 
     /* 多角色部署配置 (Optional) */

@@ -34,12 +34,13 @@ type StorageSpaceForUpdateJobDefinition struct {
 
     /* 源路径，指定要挂载的源目录。
 
-**示例：需要是相对路径开头：**
-- `data/d1`
+仅对 JPFS：`jpfs.filesetId` 非空时文件集作为卷根，本字段仍用于文件集根内的子目录挂载。
+允许同时传入 `sourcePath` 和 `filesetId`，两者分别选择子目录和卷根。
+未传 fileset 或传空字符串时保持原路径逻辑；空路径及 `/` 保持原根挂载行为。
  (Optional) */
     SourcePath string `json:"sourcePath"`
 
-    /* 挂载点配置，指定 OSS 在容器内的挂载路径。
+    /* 挂载点配置，指定存储在容器内的挂载路径。
 
 **建议：** 挂载到 `/mnt/` 开头的路径下
 

@@ -19,12 +19,12 @@ package models
 
 type JpfsBillingInfo struct {
 
-    /* 计费模式 (Optional) */
+    /* 计费模式；postpaid_by_duration为按配置，prepaid_by_duration为包年包月 (Optional) */
     ChargeMode string `json:"chargeMode"`
 
-    /* 计费时长单位 (Optional) */
+    /* 包年包月计费周期单位；按配置时不返回 (Optional) */
     ChargeUnit string `json:"chargeUnit"`
 
-    /* 计费时长 (Optional) */
+    /* 包年包月计费周期长度；按配置时不返回 (Optional) */
     ChargeDuration int `json:"chargeDuration"`
 }

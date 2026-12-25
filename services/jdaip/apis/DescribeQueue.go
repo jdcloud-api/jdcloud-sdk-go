@@ -124,6 +124,9 @@ type DescribeQueueResult struct {
     Msg string `json:"msg"`
     Enable bool `json:"enable"`
     Priority bool `json:"priority"`
+    DequeueStrategy string `json:"dequeueStrategy"`
+    IdleResourceSharingMode string `json:"idleResourceSharingMode"`
+    DynamicDeserved bool `json:"dynamicDeserved"`
     TaskPriority bool `json:"taskPriority"`
     TaskPreempt bool `json:"taskPreempt"`
     CreateTime int64 `json:"createTime"`

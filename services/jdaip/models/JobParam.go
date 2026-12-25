@@ -77,6 +77,10 @@ type JobParam struct {
 
     /* 启动命令，指定训练脚本的执行方式。
 
+**限制：**
+- 不能为空（去除首尾空白后）
+- 长度不超过 4096 个字符（按 Unicode 字符数计算，中英文均按字符计数）
+
 **常用格式：**
 - Python 脚本：`python /mnt/ws/train.py [参数]`
 - Shell 脚本：`bash /mnt/ws/start.sh`
@@ -190,12 +194,12 @@ type JobParam struct {
 
     /* 是否为用户训练主容器开启容器特权模式，默认值为 `false`。
 
-**开启条件：**
-- 仅支持工作空间绑定的资源队列，公共资源池和共享资源池不支持
-- 仅支持整机 GPU 任务：`Ascend` 前缀型号要求单实例申请 16 卡，其他非空 GPU 型号要求单实例申请 8 卡
-- Ray 任务的 Head 和全部 Worker 角色都必须满足整机条件
+**专属资源池：**使用本字段传入的值，要求整机 GPU（`Ascend` 前缀型号 16 卡，其他非空 GPU 型号 8 卡），
+Ray 全部角色都须满足；不满足时返回参数错误，不静默降级。
 
-不满足开启条件时，创建接口返回参数错误，不会静默降级为 `false`。
+**公共资源池 / 共享资源池：**忽略本字段，由规格的特权标记与承载集群范围裁定（标记开启且集群为内场时开启，
+外场不开但任务正常创建，集群范围无法确认时创建失败）。Ray 按角色独立裁定，本字段返回值为任一角色开启即
+`true`，精确结果见 `roleResource.roles[].privileged`。
  (Optional) */
     Privileged *bool `json:"privileged"`
 
@@ -318,4 +322,16 @@ type JobParam struct {
 - 模型训练优化
  (Optional) */
     ProfilingEnable *bool `json:"profilingEnable"`
+
+    /* 用户通知投递配置列表（event → channels 映射） (Optional) */
+    UserNotifyConfig []CreateJobUserNotifyConfig `json:"userNotifyConfig"`
+
+    /* 训练任务关联的产品，可选。
+
+**约束：**
+- 传入时仅 productId 必填，productName、bgbu 可选
+- 仅内部账号支持绑定产品
+- 产品名称和所属BG/BU以产品门户返回的规范值为准
+ (Optional) */
+    Product *ProductBinding `json:"product"`
 }

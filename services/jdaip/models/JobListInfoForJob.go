@@ -79,13 +79,14 @@ type JobListInfoForJob struct {
  (Optional) */
     JobType string `json:"jobType"`
 
-    /* 是否为用户训练主容器开启容器特权模式。 (Optional) */
+    /* 是否为用户训练主容器开启容器特权模式（最终生效值）。 (Optional) */
     Privileged bool `json:"privileged"`
 
     /* 是否为安全训练任务。 (Optional) */
     SecJob bool `json:"secJob"`
 
-    /* 是否支持导出模型。 (Optional) */
+    /* 是否支持模型导出。安全训练任务配置了 `/output` 且输出未被清理时返回 `true`。
+ (Optional) */
     SupportExportModel bool `json:"supportExportModel"`
 
     /* 任务运行时长，单位：秒。
@@ -174,6 +175,9 @@ type JobListInfoForJob struct {
     /* 资源组名称。 (Optional) */
     ResourceGroupName string `json:"resourceGroupName"`
 
+    /* 训练任务关联的产品，未绑定时为空。 (Optional) */
+    Product ProductBinding `json:"product"`
+
     /* 用户自定义标签列表。 (Optional) */
     UserTags []JobTag `json:"userTags"`
 
@@ -197,4 +201,10 @@ type JobListInfoForJob struct {
 
     /* 更新时间。 (Optional) */
     UpdateTime string `json:"updateTime"`
+
+    /* 开始时间。 (Optional) */
+    StartTime string `json:"startTime"`
+
+    /* 结束时间。 (Optional) */
+    CompletionTime string `json:"completionTime"`
 }

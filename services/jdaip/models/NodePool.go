@@ -34,7 +34,7 @@ type NodePool struct {
     /* 节点池类型，combined：异构节点池；general：云主机节点池；mixture：混合节点池；security：安全HPC节点池；sec-vm：安全VM节点池 (Optional) */
     PoolType string `json:"poolType"`
 
-    /* 计费方式，pack：包年包月；advance：预付费 (Optional) */
+    /* 计费方式，pack：包年包月；advance：按配置 (Optional) */
     ChargeType string `json:"chargeType"`
 
     /* 节点数量 (Optional) */

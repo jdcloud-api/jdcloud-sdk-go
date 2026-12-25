@@ -43,8 +43,13 @@ type JpfsParamForExperiment struct {
 
     /* JPFS 源路径。
 
-## 示例
-`/data/d1`
+指定 filesetId 时，此路径相对于该文件集的卷根；未指定 filesetId 时保持原文件系统路径行为。
+路径为 `/` 或未传时挂载对应卷的根目录。
  (Optional) */
     SourcePath *string `json:"sourcePath"`
+
+    /* JPFS 文件集 ID，可选。指定文件集作为卷根，sourcePath 继续指定卷内子路径。
+sourcePath 为 `/` 或未传时挂载文件集根目录。
+ (Optional) */
+    FilesetId *string `json:"filesetId"`
 }

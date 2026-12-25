@@ -75,4 +75,13 @@ type AdminInferenceInfo struct {
 
     /* 资源组信息 (Optional) */
     ResourceGroupInfo ResourceGroupInfo `json:"resourceGroupInfo"`
+
+    /* 服务所有者展示名称 (Optional) */
+    OwnerUser string `json:"ownerUser"`
+
+    /* 服务所有者PIN (Optional) */
+    OwnerUserPin string `json:"ownerUserPin"`
+
+    /* 推理服务当前关联的产品，同一服务的所有版本共享。未关联产品时不返回该字段。 (Optional) */
+    Product ProductBindingForInference `json:"product"`
 }

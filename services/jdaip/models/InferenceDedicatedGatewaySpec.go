@@ -19,39 +19,45 @@ package models
 
 type InferenceDedicatedGatewaySpec struct {
 
-    /* 专属网关实例数, 大于等于1，默认为2， 为安全起见，建议最少为2 (Optional) */
+    /* 组合购买任务 ID；与推理服务一起购买专属网关时必传，值取自 createInference 返回结果；单独为已有服务创建网关时不传 (Optional) */
+    PurchaseId string `json:"purchaseId"`
+
+    /* EALB 专属网关的用户侧 PrivateLink 网络配置；创建 EALB 专属网关时必传，创建 NLB 专属网关时不传 (Optional) */
+    PrivateLink PrivateLinkNetwork `json:"privateLink"`
+
+    /* NLB 专属网关实例数，大于等于 1，默认为 2；创建 EALB 专属网关时不传 (Optional) */
     Replicas int `json:"replicas"`
 
-    /* 专属网关单个实例所需 CPU，单位 mCPU；须与 memory 按 1000/2048、2000/4096、4000/8192 配对 (Optional) */
+    /* NLB 专属网关单个实例所需 CPU，单位 mCPU；须与 memory 按 1000/2048、2000/4096、4000/8192 配对；创建 EALB 专属网关时不传 (Optional) */
     Cpu int `json:"cpu"`
 
-    /* 专属网关单个实例所需内存，单位 MiB；须与 cpu 按 1000/2048、2000/4096、4000/8192 配对 (Optional) */
+    /* NLB 专属网关单个实例所需内存，单位 MiB；须与 cpu 按 1000/2048、2000/4096、4000/8192 配对；创建 EALB 专属网关时不传 (Optional) */
     Memory int `json:"memory"`
 
-    /* 是否仅内网可用；当前实际内外网类型以 elasticIp.bindType 为准 (Optional) */
+    /* NLB 是否仅内网可用；实际内外网类型以 elasticIp.bindType 为准；创建 EALB 专属网关时不传 (Optional) */
     Internal bool `json:"internal"`
 
-    /* 专属网关所属vpc (Optional) */
+    /* NLB 专属网关所属 VPC；创建 EALB 专属网关时不传 (Optional) */
     Vpc Vpc `json:"vpc"`
 
-    /* 子网信息 (Optional) */
+    /* NLB 专属网关的子网信息；创建 EALB 专属网关时不传 (Optional) */
     Subnet Subnet `json:"subnet"`
 
-    /* 公网信息 (Optional) */
+    /* NLB 专属网关的公网信息；创建 EALB 专属网关时不传 (Optional) */
     ElasticIp ElasticIp `json:"elasticIp"`
 
-    /* 可用区集合（逗号分隔） (Optional) */
+    /* NLB 专属网关的可用区集合；创建 EALB 专属网关时不传 (Optional) */
     Azs []Az `json:"azs"`
 
-    /* 自建LB保留策略，默认 `false`；为 `true` 时在删除网关时仅删除LB下配置，保留LB及公网IP（仅对自建LB生效） (Optional) */
+    /* NLB 保留策略，默认 `false`；为 `true` 时在删除网关时仅删除 NLB 下配置，保留 NLB 及公网 IP；创建 EALB 专属网关时不传 (Optional) */
     Retain bool `json:"retain"`
 
-    /* EIP 回收策略，`delete|retain`，默认 `delete`；当未指定 `elasticIpId` 且创建公网 EIP 时生效 (Optional) */
+    /* NLB 的 EIP 回收策略，`delete|retain`，默认 `delete`；当未指定 EIP 且创建公网 EIP 时生效；创建 EALB 专属网关时不传 (Optional) */
     ReclaimPolicy string `json:"reclaimPolicy"`
 
-    /* 是否开启专属网关限流 (Optional) */
+    /* NLB 专属网关是否开启限流；创建 EALB 专属网关时不传 (Optional) */
     EnableLimit bool `json:"enableLimit"`
 
-    /* 限流qps值 (Optional) */
+    /* NLB 专属网关限流 QPS；创建 EALB 专属网关时不传 (Optional) */
     Qps int `json:"qps"`
 }

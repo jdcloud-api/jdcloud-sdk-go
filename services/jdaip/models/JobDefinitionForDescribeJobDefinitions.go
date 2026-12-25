@@ -20,6 +20,9 @@ import charge "github.com/jdcloud-api/jdcloud-sdk-go/services/charge/models"
 
 type JobDefinitionForDescribeJobDefinitions struct {
 
+    /* 当前定义已保存的规范产品信息；未绑定返回 null，不实时查询产品门户。 (Optional) */
+    Product ProductBindingInfo `json:"product"`
+
     /* 任务定义ID，唯一标识一个任务定义。
 **示例：** `jd-abc123def456`
  (Optional) */

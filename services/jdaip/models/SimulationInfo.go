@@ -96,4 +96,7 @@ type SimulationInfo struct {
 
     /* 工作负载资源配置。 (Optional) */
     WorkloadInfo EsWorkloadSpec `json:"workloadInfo"`
+
+    /* 仿真资源关联的产品，未绑定时为空。 (Optional) */
+    Product ProductBindingForSimulation `json:"product"`
 }

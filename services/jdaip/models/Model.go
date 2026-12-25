@@ -22,22 +22,29 @@ type Model struct {
     /* 模型类型 (Optional) */
     ModelType *string `json:"modelType"`
 
-    /* 模型ID (Optional) */
+    /* 模型ID；`filesetId` 非空时必填 (Optional) */
     ModelId *string `json:"modelId"`
 
     /* 模型名字 （如: llama3)  */
     ModelName string `json:"modelName"`
 
-    /* 模型来源，公共的(public), 还是私有的(private) (Optional) */
+    /* 模型来源，公共模型为 `public`，私有模型为 `self`；`filesetId` 非空时仅允许省略或 `self` (Optional) */
     Source *string `json:"source"`
 
-    /* 存储类型，oss or cfs (Optional) */
+    /* 存储类型，取值范围为 `oss`、`cfs` 或 `jpfs`；`filesetId` 仅支持 `jpfs` (Optional) */
     StorageType *string `json:"storageType"`
 
-    /* 模型存储路径 （如：oss://bucket-global/models/deepseek.r1)  */
-    ModelPath string `json:"modelPath"`
+    /* 模型存储路径（如：oss://bucket-global/models/deepseek.r1）。
+`filesetId` 为空时必填；`filesetId` 非空时可省略，传入时服务端以模型版本反查到的存储信息为准。
+ (Optional) */
+    ModelPath *string `json:"modelPath"`
 
-    /* 模型版本 (Optional) */
+    /* JPFS 文件集 ID，可选。非空时要求 `storageType=jpfs`、`modelId` 和 `modelVersion` 必填，且 `source` 仅允许省略或 `self`。
+服务端会反查模型版本并校验 fileset 归属，存储挂载信息以反查结果为准。
+ (Optional) */
+    FilesetId *string `json:"filesetId"`
+
+    /* 模型版本；`filesetId` 非空时必填 (Optional) */
     ModelVersion *string `json:"modelVersion"`
 
     /* 模型挂载路径（如：/mnt/models/ (Optional) */
@@ -46,9 +53,23 @@ type Model struct {
     /* 用户指定的cfs或者jpfs挂载点 (Optional) */
     MountTargetId *string `json:"mountTargetId"`
 
-    /* 是否只读挂载模型，仅当 `source=self` 且 `storageType=oss` 时生效，默认 `false`。
-开启后容器内对模型挂载路径的写操作将被拒绝（K8s 原生 volumeMount.readOnly），可防止业务进程误写覆盖 OSS 上的模型文件。
-公共模型、本地模型（hostpath）、私有 CFS/JPFS 模型本字段忽略。
+    /* 是否只读挂载模型，默认 `false`。
+`source=self` 时支持 `storageType=oss`、`cfs`、`jpfs`（UFS）只读挂载。
+`source=public` 的模型固定只读挂载，本字段传入值不生效。
+开启后容器内对模型挂载路径的写操作将被拒绝（K8s 原生 volumeMount.readOnly），可防止业务进程误写覆盖存储上的模型文件。
+本地模型（hostpath）忽略本字段。
  (Optional) */
     ReadOnly *bool `json:"readOnly"`
+
+    /* OSS 模型内存加速开关，三态：`true` 开启、`false` 关闭、缺省/`null` 未配置（按关闭处理）。
+同一推理服务最多允许一个模型开启；开启时该模型必须是 OSS。
+创建、更新、查询、滚动更新均随 `models` 传递与持久化。
+ (Optional) */
+    ModelMemoryAccel *bool `json:"modelMemoryAccel"`
+
+    /* 模型内存加速缓存总量，单位 Gi，跟模型走。
+当 `modelMemoryAccel=true` 时必填，至少 20，且不得超过推理 Pod 的 memory limit（Mi/1024）。
+未开启加速时不要求填写。PD 场景下 prefill/decode 共用开启加速模型上的该值。
+ (Optional) */
+    ModelMemoryAccelCacheGi *int `json:"modelMemoryAccelCacheGi"`
 }

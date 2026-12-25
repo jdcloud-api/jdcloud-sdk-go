@@ -29,6 +29,7 @@ type RestartPolicyInfoForJob struct {
 - `environment-failed`: 算力健康检测不通过。
 - `task-hang`: 任务卡住。
 - `process-inspection-failed`: 进程巡检失败。
+- `task-evict`: 资源被抢占或跨队列归还。
  (Optional) */
     TriggerConditions []string `json:"triggerConditions"`
 

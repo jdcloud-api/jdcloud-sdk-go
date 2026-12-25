@@ -147,6 +147,18 @@ type AdminRunListInfo struct {
  (Optional) */
     Pin string `json:"pin"`
 
+    /* 归属用户pin。
+
+运行所属微调实验的所有者用户标识，便于资源归属管理。
+ (Optional) */
+    OwnerUserPin string `json:"ownerUserPin"`
+
+    /* 归属用户名称。
+
+运行所属微调实验的所有者显示名称。
+ (Optional) */
+    OwnerUser string `json:"ownerUser"`
+
     /* 创建用户名称。
 
 创建该微调运行的用户。

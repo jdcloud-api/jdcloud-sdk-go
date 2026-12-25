@@ -43,6 +43,9 @@ type AggregatedTaskItem struct {
     /* 任务状态 (Optional) */
     TaskStatus string `json:"taskStatus"`
 
+    /* 排队任务在所属队列中的位置，从 0 开始；仅 taskStatus=TASK_STATUS_QUEUING 时返回 (Optional) */
+    QueuePosition int `json:"queuePosition"`
+
     /* 创建时间 (Optional) */
     CreationTime string `json:"creationTime"`
 
@@ -54,4 +57,13 @@ type AggregatedTaskItem struct {
 
     /* 运行时长(秒) (Optional) */
     RunningDurationSeconds float64 `json:"runningDurationSeconds"`
+
+    /* 是否支持资源保障操作；仅排队任务列表会补充该字段 (Optional) */
+    ResourceGuaranteeSupported bool `json:"resourceGuaranteeSupported"`
+
+    /* 资源保障不支持原因；支持时为空字符串 (Optional) */
+    ResourceGuaranteeUnsupportedReason string `json:"resourceGuaranteeUnsupportedReason"`
+
+    /* 是否已开启资源保障；仅排队任务列表会查询当前状态 (Optional) */
+    ResourceGuaranteeEnabled bool `json:"resourceGuaranteeEnabled"`
 }

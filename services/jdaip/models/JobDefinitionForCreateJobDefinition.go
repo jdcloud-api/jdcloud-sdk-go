@@ -19,6 +19,10 @@ package models
 
 type JobDefinitionForCreateJobDefinition struct {
 
+    /* 指定绑定的产品。
+ (Optional) */
+    Product ProductBindingForCreateJobDefinition `json:"product"`
+
     /* 任务定义的名称。
 
 **命名规则：**

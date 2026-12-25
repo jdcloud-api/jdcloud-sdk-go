@@ -24,4 +24,7 @@ type FlavorSoldInfoSpec struct {
 
     /* 已选规格配置列表。  */
     FlavorConfigs []FlavorConfig `json:"flavorConfigs"`
+
+    /* 公共池队列ID，仅 poolType=public 时生效，公共池队列不由本仓库维护时由调用方传入。 (Optional) */
+    QueueId string `json:"queueId"`
 }

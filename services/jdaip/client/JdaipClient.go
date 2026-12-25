@@ -40,7 +40,7 @@ func NewJdaipClient(credential *core.Credential) *JdaipClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "jdaip",
-            Revision:    "1.0.14",
+            Revision:    "1.0.65",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
@@ -64,7 +64,19 @@ func (c *JdaipClient) DisableLogger() {
 - description: 描述
 - permission: 资源归属权限
 - ownerUserPin: 资源归属用户
-- internetEgress: 公网出口配置 */
+- internetEgress: 公网出口配置
+- userNotifyConfig: 用户通知投递配置列表（event → channels 映射）
+
+## 用户通知更新说明
+- 只允许修改启动成功（`NotebookStartSuccess`）和启动失败（`NotebookStartFailed`）规则。
+- 传入 `userNotifyConfig` 列表时覆盖全部启动规则，未包含的启动规则不再保留。
+- 创建成功（`NotebookCreateSuccess`）和创建失败（`NotebookCreateFailed`）规则始终保留，不受启动规则更新影响。
+
+**四种更新情形：**
+- 不传 `userNotifyConfig`：不更新用户通知配置。
+- 完整启动列表：传入两个启动事件，覆盖全部启动规则。
+- 只传一个启动事件：仅保留该启动事件的新规则，另一个启动事件的规则不再保留。
+- 传 `[]`：清空全部启动规则，创建成功/失败规则仍保留。 */
 func (c *JdaipClient) UpdateNotebook(request *jdaip.UpdateNotebookRequest) (*jdaip.UpdateNotebookResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
@@ -169,6 +181,34 @@ func (c *JdaipClient) DescribeInferencePods(request *jdaip.DescribeInferencePods
     }
 
     jdResp := &jdaip.DescribeInferencePodsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询资源保障包可购资源（购买页展示）。
+
+## 接口说明
+- 按资源分类、可用区筛选公共池，返回全部匹配池的可购资源与规格；`category` 与 `zone` 不传均不过滤。
+- 按 category+zoneId+hpcCluster 分组返回，同组多池合并为一个 `resourcePackPool`。
+- 按计费名称（billingName）维度的可售算力，100=一张等效卡，来自 Scale 实时查询。
+- 每个计费名称附 GPU 厂商（vendor）与资源包规格标识；未关联计费项的规格组不返回。
+- queueId 取自 Scale 节点池层级返回的用户父队列 ID，组内多池合并取首个非空值，未创建时为空串。
+ */
+func (c *JdaipClient) DescribeResourcePack(request *jdaip.DescribeResourcePackRequest) (*jdaip.DescribeResourcePackResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeResourcePackResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -287,17 +327,18 @@ func (c *JdaipClient) DescribeDatasetVersion(request *jdaip.DescribeDatasetVersi
 /* 在工作空间下创建一个Notebook实例，Notebook是基于Kubernetes的交互式开发环境，支持JupyterLab应用。
 
 ## 接口说明
-- **资源队列**: 必须选择一个队列，使用公共资源池时必须指定规格和逻辑可用区，使用私有资源池时必须指定CPU和内存，是否使用GPU可以按需选择。公共资源池队列ID固定为`joybuilder-public-queue`。
+- **资源队列**: 必须选择一个队列，使用公共资源池时必须指定规格和逻辑可用区，使用私有资源池时必须指定CPU和内存，是否使用GPU可以按需选择。公共资源池可传公共池子队列ID(`queue-`前缀，GPU/异构场景，可用区与物理集群以队列详情为准)，或固定传`joybuilder-public-queue`(CPU默认队列)；专享资源池队列ID固定为`joybuilder-exclusive-queue`。仅接受`queue-`前缀的真实队列ID与两个逻辑队列字面量，其他取值返回参数错误。
 - **镜像配置**: 支持公共镜像和自定义镜像，需要指定镜像来源(public/self)、镜像名称、镜像URL等信息。
 - **存储空间**: 使用用户个人存储，第一块存储默认作为工作目录，挂载到Notebook实例中`/mnt/workspace`目录下。支持cfs、oss、jpfs三种存储类型。`cfs`和`jpfs`类型存储只能选择与队列同vpc下的资源，使用私有资源池时跨vpc需要打通(vpcPeering)对等连接。
 - **数据集**: 可选择公共数据集或个人数据集。`cfs`和`jpfs`类型的数据集只能选择与队列同vpc下的数据集，使用私有资源池时跨vpc需要打通(vpcPeering)对等连接。
 - **模型**: 可选择公共模型或个人模型。`cfs`和`jpfs`类型的模型只能选择与队列同vpc下的模型，使用私有资源池时跨vpc需要打通(vpcPeering)对等连接。
 - **SSH连接**: 开启后需要选择一个与队列同vpc下的负载均衡(LB)，并设置一个未占用的监听端口，实例运行后可以通过LB的公网IP和端口进行SSH访问。公共资源池下LbSpec不为空仅表示需要公网访问；私有资源池下需要指定lbId和lbPort。公共资源池可通过LbSpec.lbEnable=true开启公网访问，系统自动分配LB。
 - **公网出口**: 公共资源池可通过internetEgress.switchStatus=on开启公网出口，并设置internetEgress.egressType=SHARE_GATEWAY配置出公网访问方式，经平台共享NAT网关出公网。switchStatus必须显式传值，switchStatus=off时关闭公网出口且egressType无效。设为SHARE_GATEWAY时，要求实例规格支持出公网(allowInternet=true)，否则创建被拒绝。私有资源池暂不支持。
-- **计费配置**: 在私有资源池中创建Notebook时不计费，在公共资源池中创建Notebook时默认为按规格配置计费。
+- **计费配置**: 在私有资源池中创建Notebook时不计费；公共/专享资源池按用量计费。
 - **资源权限**: 支持设置工作空间中的资源归属权限(public/private)，管理员可查看工作空间中全部资源，其他用户只能查看归属自己的private权限的资源或public权限的资源。
 - **节点亲和性**: 公共资源池不支持设置节点亲和性(nodeAffinities)，仅私有资源池支持。
 - **环境变量**: 可通过envs配置最多100个用户环境变量；该参数可选，与平台系统变量同名时运行时以平台值为准。
+- **用户通知**: 可通过userNotifyConfig配置创建成功、创建失败、启动成功、启动失败事件的通知投递，当前仅支持sms短信通知。
 
 ## Notebook环境说明
 - Notebook通过(/home/.notebook_utils/notebook_start.sh)脚本启动，启动脚本不可更改。
@@ -337,12 +378,19 @@ func (c *JdaipClient) CreateNotebook(request *jdaip.CreateNotebookRequest) (*jda
 - **代码配置**: 更新代码库挂载配置
 - **环境变量配置**: 新增、修改、删除或清空用户环境变量
 - **节点亲和性配置**: 更新节点调度亲和性规则
-- **调度优先级配置**: 更新调度优先级(taskPriority，仅开启优先级的私有池/专享资源池)
+- **调度优先级配置**: 更新调度优先级(taskPriority，是否可设置由队列配置动态决定)
+
+## 工作负载跨池规则
+- 安全队列(`security`/`sec-vm`)中的Notebook不允许变更任何资源属性
+- 不允许将资源配置变更为安全队列
+- 公共组(public公共池/exclusive专享池)内部：可更换队列与规格
+- 私有资源池(private)内部：可更换队列与资源配置
+- 公共组与私有资源池之间不允许互改
 
 ## 接口说明
 - 更新操作需要在Notebook停止状态下进行。
 - 更新存储、数据集、模型配置时需要确保新配置与队列的网络连通性。
-- 传null的字段表示不修改该属性。
+- 传null的字段表示不修改该属性；workloadSpec例外：一旦传入即按整套覆盖处理，无部分更新，详见workloadSpec参数说明。
 - envs不传或传null表示不修改，传空数组表示清空，传非空数组表示全量替换。
  */
 func (c *JdaipClient) UpdateResourceProperties(request *jdaip.UpdateResourcePropertiesRequest) (*jdaip.UpdateResourcePropertiesResponse, error) {
@@ -355,6 +403,33 @@ func (c *JdaipClient) UpdateResourceProperties(request *jdaip.UpdateResourceProp
     }
 
     jdResp := &jdaip.UpdateResourcePropertiesResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询当前用户在指定地域可见的公共池导航树（分类→可用区→节点池），不含规格。
+
+## 接口说明
+- 固定返回公共资源池（`PoolType=public`），不接受传参。
+- 按用户可访问可用区和内外场属性过滤可见节点池。
+- 物理集群作为节点池属性：仅 `hpc` 类型节点池有值，`gpu`/`cpu` 为空串。
+- 层级：分类→可用区→节点池，同一可用区下可聚合多个节点池。
+ */
+func (c *JdaipClient) DescribePublicFlavorsByQueuePre(request *jdaip.DescribePublicFlavorsByQueuePreRequest) (*jdaip.DescribePublicFlavorsByQueuePreResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribePublicFlavorsByQueuePreResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -478,9 +553,14 @@ func (c *JdaipClient) DescribeImageTasks(request *jdaip.DescribeImageTasksReques
 }
 
 /* 为指定的推理服务创建自动扩缩容规则，包括基于指标的自动扩缩容（basic 扁平阈值 / advanced 双阈值）
-和基于时间的定时扩缩容。scaleType=auto 时，mode 缺省为 basic；advanced 需配置 metrics、
+和基于时间的定时扩缩容。scaleType=auto 时必须传入 autoScale，cron 或 none 时可省略该对象。
+省略 autoScale.mode 时由推理服务按 basic 处理。advanced 需配置 metrics、
 scaleUpFactor / scaleDownFactor（百分比整数，如 150/40），并可指定 scaleUpOperator /
-scaleDownOperator（缺省分别为 OR / AND）
+scaleDownOperator（缺省分别为 OR / AND）。支持 QPS 指标（basic `qpsThreshold` /
+advanced `metrics.qps`），仅适用于开启 queue-proxy 的普通 Deployment / LeaderWorkerSet。
+可通过 inferenceScaleSpec.resourceReservation 配置缩容时的潮汐资源预留，仅支持普通 Deployment 和 LWS，PD 不支持。
+开启预留必须同时提交有效的指标或定时策略，不能仅提交预留对象或在 scaleType=none 时显式开启。
+省略整个预留对象时保留已有配置，历史未配置时默认关闭；传入对象但省略 expirationHours 时默认24小时，取值为1～720的整数。
  */
 func (c *JdaipClient) CreateInferenceScale(request *jdaip.CreateInferenceScaleRequest) (*jdaip.CreateInferenceScaleResponse, error) {
     if request == nil {
@@ -508,7 +588,7 @@ func (c *JdaipClient) CreateInferenceScale(request *jdaip.CreateInferenceScaleRe
 ## 注意事项
 
 - 下载校验的是**实例级**采集状态：仅该实例的 `collectStatus` 为 `success` 时才允许下载，否则返回400
-- 采集任务整体状态为 `completed` 并不代表每个实例都可下载。部分实例采集失败时，任务整体仍可能为 `completed`，但失败实例的 `collectStatus` 为 `failed`，该实例不可下载
+- 采集任务整体状态为 `success` 并不代表每个实例都可下载。部分实例采集失败时，任务整体仍可能为 `success`，但失败实例的 `collectStatus` 为 `failed`，该实例不可下载
 - 采集任务已过期（`status` 为 `expired`）时不允许下载，返回400。采集结果在平台存储上仅保留有限时长，超期后被回收
 - 每个实例的下载次数上限为 **3 次**（`downloadTimes` 达到3后，第4次请求返回400）
 - 结果文件为该实例采集数据的打包压缩文件，接口返回预签名下载URL
@@ -675,7 +755,7 @@ func (c *JdaipClient) RemoveQueues(request *jdaip.RemoveQueuesRequest) (*jdaip.R
     return jdResp, err
 }
 
-/* 更新推理服务 */
+/* 更新推理服务权限、所有者或服务描述 */
 func (c *JdaipClient) UpdateService(request *jdaip.UpdateServiceRequest) (*jdaip.UpdateServiceResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
@@ -706,6 +786,33 @@ func (c *JdaipClient) UpdateDataset(request *jdaip.UpdateDatasetRequest) (*jdaip
     }
 
     jdResp := &jdaip.UpdateDatasetResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 按公共队列查可用规格并试算售卖状态。
+
+## 接口说明
+- 入参为公共队列ID，试算副本数固定为1。
+- 队列需为叶子队列（`isLeaf=true`），非叶子队列返回 `INVALID_ARGUMENT`。
+- 按队列卡型匹配本地规格，调用库存试算，返回结构与 `describeFlavors` 对齐（`categoryFlavors`）。
+- 物理集群来源：队列所属节点池反查管理集群ID。
+ */
+func (c *JdaipClient) DescribePublicFlavorsByQueue(request *jdaip.DescribePublicFlavorsByQueueRequest) (*jdaip.DescribePublicFlavorsByQueueResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribePublicFlavorsByQueueResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -806,6 +913,8 @@ func (c *JdaipClient) DescribeFlavors(request *jdaip.DescribeFlavorsRequest) (*j
 /* 获取指定推理服务的当前自动扩缩容规则配置。
 查询时 mode 缺省按 basic 补全返回；advanced 规则的 scaleUpOperator / scaleDownOperator
 缺省分别按 OR / AND 补全返回（不改写库中原值）
+result.resourceReservation 返回当前潮汐资源预留配置；历史未配置时返回 enabled=false、expirationHours=24，不改写历史数据。
+扩缩容关闭时 resourceReservation.enabled 返回 false。
  */
 func (c *JdaipClient) DescribeInferenceScale(request *jdaip.DescribeInferenceScaleRequest) (*jdaip.DescribeInferenceScaleResponse, error) {
     if request == nil {
@@ -960,7 +1069,33 @@ func (c *JdaipClient) DeleteJob(request *jdaip.DeleteJobRequest) (*jdaip.DeleteJ
     return jdResp, err
 }
 
-/* 获取数据集列表。
+/* 按名称、关键词、地域及筛选项查询业务可见的模板列表，支持分页。返回模板概要、卡片简介和关联选项展示信息，不包含参数全文。
+不同筛选条件之间为AND；modelIds和gpuTypeIds各自组内为OR。任务类型、框架和快捷项为单选，模型和GPU编号数组分别使用modelIds.1、modelIds.2及gpuTypeIds.1、gpuTypeIds.2连续编号传参。
+关键词按空白拆分，各词均须命中名称、简介或展示标签之一；不同词可以命中不同字段，不区分大小写，%和_按字面匹配。
+模型系列选择可根据筛选配置中的modelSeries展开具体模型编号；没有启用模型的系列不能作为有效选择。快捷项须来自当前推荐位配置。
+regionId通过请求路径必传，用于模板适用地域筛选。按修改时间倒序返回，每个模板只出现一次，无匹配或页码越界时templates为空数组。
+每个模板固定返回logoUrl，未填写时为空字符串（""），不省略也不返回null。
+每个模板固定返回字符串updateTime，表示模板最后更新时间；原样返回数据库update_time，格式为YYYY-MM-DD HH:mm:ss.ffffff，保留六位微秒，不省略也不返回null。 */
+func (c *JdaipClient) DescribeQuickStartTemplates(request *jdaip.DescribeQuickStartTemplatesRequest) (*jdaip.DescribeQuickStartTemplatesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeQuickStartTemplatesResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 获取数据集版本列表。
 
 ## 接口查询说明
 
@@ -987,6 +1122,26 @@ func (c *JdaipClient) DescribeDatasetVersions(request *jdaip.DescribeDatasetVers
     return jdResp, err
 }
 
+/* 查询当前工作空间内有权查看的离线推理任务。 */
+func (c *JdaipClient) DescribeOfflineInferences(request *jdaip.DescribeOfflineInferencesRequest) (*jdaip.DescribeOfflineInferencesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeOfflineInferencesResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 获取Notebook实例的Pod列表，用于查看底层Kubernetes资源的运行状态。
 
 ## Pod信息
@@ -995,6 +1150,8 @@ func (c *JdaipClient) DescribeDatasetVersions(request *jdaip.DescribeDatasetVers
 - 容器数量和就绪容器数量
 - 重启次数
 - 状态异常时的原因和描述
+- 节点IP(公共池/专享池返回空)
+- 创建时间
  */
 func (c *JdaipClient) GetNotebookPods(request *jdaip.GetNotebookPodsRequest) (*jdaip.GetNotebookPodsResponse, error) {
     if request == nil {
@@ -1089,6 +1246,26 @@ func (c *JdaipClient) GetPodLogs(request *jdaip.GetPodLogsRequest) (*jdaip.GetPo
     return jdResp, err
 }
 
+/* 查询当前尚未删除Pod的已登记状态、裁决和关联事件，包括正在删除的Pod，按queueId和Pod UID定位。podInfo始终包含phase、scheduledTime、verdictEventReason和creationTimestamp，可空字段无有效值时为null，缺失信息通过dataSources说明。已登记裁决作为原始数据返回，不在本次查询中重新分析或生成结论，不决定后续查询，也不自动获取节点故障或监控信息。共享池仅允许查询本人Pod。 */
+func (c *JdaipClient) DescribePodRuntimeDiagnosis(request *jdaip.DescribePodRuntimeDiagnosisRequest) (*jdaip.DescribePodRuntimeDiagnosisResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribePodRuntimeDiagnosisResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 删除模型版本 */
 func (c *JdaipClient) DeleteModelVersion(request *jdaip.DeleteModelVersionRequest) (*jdaip.DeleteModelVersionResponse, error) {
     if request == nil {
@@ -1100,6 +1277,29 @@ func (c *JdaipClient) DeleteModelVersion(request *jdaip.DeleteModelVersionReques
     }
 
     jdResp := &jdaip.DeleteModelVersionResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 一次返回快速开始页面的完整业务筛选候选options、可展示快捷推荐位shortcutTags，不分页或截断。
+options返回六类已启用且未删除的选项，包含类型、名称、启用状态和模型系列，不包含引用数量，可供页面本地分组、搜索和分页。
+隐藏关联选项未启用或已删除的推荐位，保持剩余配置的相对顺序，不按编号或名称重新排序；空数组表示隐藏快捷区域，“全部”由页面生成。
+选项与推荐位来自同一次一致性快照。 */
+func (c *JdaipClient) GetQuickStartCatalog(request *jdaip.GetQuickStartCatalogRequest) (*jdaip.GetQuickStartCatalogResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.GetQuickStartCatalogResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -1173,8 +1373,9 @@ func (c *JdaipClient) SaveImage(request *jdaip.SaveImageRequest) (*jdaip.SaveIma
 
 ## 接口说明
 - 仅支持处于 排队中(waiting) 或 停止(stopped) 状态的Notebook。
-- 仅私有资源池且队列开启了调度优先级时可设置。
-- 优先级取值范围为[1, 队列优先级上限]，数值越大优先级越高。
+- 是否可设置优先级及上限由队列配置动态决定（查询工作空间队列优先级配置），不按资源池类型固定。
+- 专享队列：必须设置优先级；私有/公共队列：队列开启优先级时可设置，未开启时传值被拒绝。
+- 优先级取值范围为[1, 队列优先级动态上限]，数值越大优先级越高。
 - 对处于 排队中(waiting) 状态的Notebook，新优先级会即时生效。
  */
 func (c *JdaipClient) UpdateNotebookTaskPriority(request *jdaip.UpdateNotebookTaskPriorityRequest) (*jdaip.UpdateNotebookTaskPriorityResponse, error) {
@@ -1216,6 +1417,75 @@ func (c *JdaipClient) DescribeInferenceEvents(request *jdaip.DescribeInferenceEv
     return jdResp, err
 }
 
+/* 异步删除已停止或已结束的任务，回收任务 PVC 并软删除任务记录。正在运行的任务须先停止。 */
+func (c *JdaipClient) DeleteOfflineInference(request *jdaip.DeleteOfflineInferenceRequest) (*jdaip.DeleteOfflineInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DeleteOfflineInferenceResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 对性能分析任务的采集结果触发一次 AI 性能诊断。
+
+平台把任务级平台上下文快照、实例内进程快照与 joyprofiler 的 analysis 报告一并提交给大模型，
+产出结构化的性能诊断结论（现象-根因判断、调优建议等）。
+
+## 异步触发
+
+- **本接口不返回诊断结论**，只返回触发后的即时状态。一次模型调用实测约 195 秒，HTTP 请求等不到结论
+- 触发后请轮询 `describeProfilingTask`（查询性能分析任务详情），通过其 `aiDiagnosisStatus` 字段判断进度，
+  诊断成功后从同一接口的 `aiDiagnosis` 字段读取结论正文
+- 诊断失败不影响采集数据本身，采集结果仍可正常下载与转存
+
+## 幂等
+
+同一采集任务已有诊断在运行时，重复调用原样返回 `running`，**不会重复触发**，也不额外消耗次数。
+
+## 次数限制
+
+- 单个采集任务的 AI 诊断次数上限为 **3 次**
+- **只有诊断成功才计数**，诊断失败不消耗次数配额（与下载次数「发起即占用」的口径不同）
+- 已用次数由 `describeProfilingTask` 的 `aiAnalysisTimes` 字段返回，前端可据此决定触发入口是否可用
+
+## 注意事项
+
+- 采集任务不存在（或不属于该训练任务）时返回 `NOT_FOUND`
+- 次数已达上限时返回 `INVALID_ARGUMENT`，错误消息形如 `AI 分析次数已达上限 3`
+- 平台侧 AI 诊断能力未配置（`base_url` / `api_keys` / `models` 缺失）时返回 `INTERNAL`
+- 本次采集既没有 analysis 报告、也没有采集失败原因时无可诊断的正文，
+  该判定发生在异步阶段，本接口仍返回 `running`，最终体现为详情接口的 `aiDiagnosisStatus` 不流转
+ */
+func (c *JdaipClient) CreateAiAnalysis(request *jdaip.CreateAiAnalysisRequest) (*jdaip.CreateAiAnalysisResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.CreateAiAnalysisResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 查询节点列表。 */
 func (c *JdaipClient) DescribeNodes(request *jdaip.DescribeNodesRequest) (*jdaip.DescribeNodesResponse, error) {
     if request == nil {
@@ -1248,6 +1518,7 @@ func (c *JdaipClient) DescribeNodes(request *jdaip.DescribeNodesRequest) (*jdaip
 - 计费信息: 公共资源池的计费详情(私有资源池无计费信息)
 - 关机策略: 自动关机策略配置
 - 环境变量: 用户配置的环境变量列表
+- 用户通知: `result.notebook.userNotifyConfig` 返回用户通知投递配置列表（event → channels 映射），支持 `NotebookCreateSuccess`（创建成功）、`NotebookCreateFailed`（创建失败）、`NotebookStartSuccess`（启动成功）、`NotebookStartFailed`（启动失败），渠道当前仅支持 `sms`（短信通知）。
  */
 func (c *JdaipClient) DescribeNotebook(request *jdaip.DescribeNotebookRequest) (*jdaip.DescribeNotebookResponse, error) {
     if request == nil {
@@ -1442,12 +1713,7 @@ func (c *JdaipClient) ModifyQueueEnable(request *jdaip.ModifyQueueEnableRequest)
 - 只允许停止状态(stopped)时操作。
 - 如果Notebook已经是运行状态(running)，则不会做任何操作。
 - 如果是其它状态，接口会返回错误。
-
-## 资源配置变更
-启动时支持更换资源配置(仅私有资源池):
-- 在公共资源池中的Notebook不允许变更资源配置，workloadSpec参数只能传null。
-- 在私有资源池中的Notebook不允许变更为公共资源池，但允许更换私有资源池中的其它队列。
-- 支持在启动时更换公网访问配置(LB)，或移除公网访问配置。公共资源池可通过lbEnable=true开启公网访问。
+- 如需变更资源配置、公网访问配置，请在停止状态下调用updateResourceProperties接口。
  */
 func (c *JdaipClient) StartNotebook(request *jdaip.StartNotebookRequest) (*jdaip.StartNotebookResponse, error) {
     if request == nil {
@@ -1459,6 +1725,26 @@ func (c *JdaipClient) StartNotebook(request *jdaip.StartNotebookRequest) (*jdaip
     }
 
     jdResp := &jdaip.StartNotebookResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询任务的 Pod。 */
+func (c *JdaipClient) GetOfflineInferencePods(request *jdaip.GetOfflineInferencePodsRequest) (*jdaip.GetOfflineInferencePodsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.GetOfflineInferencePodsResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -1494,6 +1780,26 @@ func (c *JdaipClient) CreateExperiment(request *jdaip.CreateExperimentRequest) (
     }
 
     jdResp := &jdaip.CreateExperimentResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 在任务处于 stopped 且无在途操作时修改下一轮推理配置，包括队列与资源规格(resource)、系统提示词、窗口排序大小、读取块数、Ray 参数、推理引擎参数、调试模式、环境变量及普通状态事件短信订阅规则，至少传入一项。其中收费池（公共池/共享池）内部可更换队列或规格，私有池内部可更换队列或资源，不允许在收费池与私有池之间切换。禁止修改镜像、模型、存储挂载、Checkpoint 与自定义脚本。保存后保持 stopped 状态，下次启动生效。 */
+func (c *JdaipClient) UpdateOfflineInferenceResource(request *jdaip.UpdateOfflineInferenceResourceRequest) (*jdaip.UpdateOfflineInferenceResourceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.UpdateOfflineInferenceResourceResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -1646,6 +1952,26 @@ func (c *JdaipClient) DeleteNotebook(request *jdaip.DeleteNotebookRequest) (*jda
     return jdResp, err
 }
 
+/* 按长连接读取任务 Pod 日志。响应类型为 text/event-stream，服务逐段转发原始日志文本，调用方需读取响应流。 */
+func (c *JdaipClient) GetOfflineInferenceLogs(request *jdaip.GetOfflineInferenceLogsRequest) (*jdaip.GetOfflineInferenceLogsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.GetOfflineInferenceLogsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 获取数据集详情 */
 func (c *JdaipClient) DescribeDataset(request *jdaip.DescribeDatasetRequest) (*jdaip.DescribeDatasetResponse, error) {
     if request == nil {
@@ -1657,6 +1983,26 @@ func (c *JdaipClient) DescribeDataset(request *jdaip.DescribeDatasetRequest) (*j
     }
 
     jdResp := &jdaip.DescribeDatasetResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 异步启动已停止的任务。任务须处于 stopped 且没有在途操作；启动后进入 queuing，复用原任务 ID、挂载 PVC、Checkpoint、累计进度和原订单。开启交易时要求原订单有效，不重复下单。 */
+func (c *JdaipClient) StartOfflineInference(request *jdaip.StartOfflineInferenceRequest) (*jdaip.StartOfflineInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.StartOfflineInferenceResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -1937,6 +2283,26 @@ func (c *JdaipClient) AddQueues(request *jdaip.AddQueuesRequest) (*jdaip.AddQueu
     return jdResp, err
 }
 
+/* 分页查询任务事件。 */
+func (c *JdaipClient) GetOfflineInferenceEvents(request *jdaip.GetOfflineInferenceEventsRequest) (*jdaip.GetOfflineInferenceEventsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.GetOfflineInferenceEventsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 查询工作空间详情l，仅返回工作空间的基础信息。
 
 ### 其他相关信息接口参考
@@ -1998,7 +2364,12 @@ func (c *JdaipClient) StopRun(request *jdaip.StopRunRequest) (*jdaip.StopRunResp
 }
 
 /* 更新指定推理服务的自动扩缩容规则配置。请求体与创建接口相同，支持 basic / advanced 模式切换；
-advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
+advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值。
+scaleType=auto 时必须传入 autoScale，省略 mode 时由推理服务按 basic 处理。cron 或 none 时可省略 autoScale。
+resourceReservation 与 autoScale、cronScale 平级，仅支持普通 Deployment 和 LWS，PD 不支持。
+开启预留必须同时提交有效的指标或定时策略；定时模式至少需要一条有效规则。
+省略整个预留对象时保留已有配置；传入对象但省略 expirationHours 时采用默认24小时，取值为1～720的整数。
+resourceReservation.enabled=false 表示关闭预留；scaleType=none 时同步关闭预留，不能显式传入 enabled=true。
  */
 func (c *JdaipClient) UpdateInferenceScale(request *jdaip.UpdateInferenceScaleRequest) (*jdaip.UpdateInferenceScaleResponse, error) {
     if request == nil {
@@ -2050,6 +2421,26 @@ func (c *JdaipClient) ModifyQueue(request *jdaip.ModifyQueueRequest) (*jdaip.Mod
     }
 
     jdResp := &jdaip.ModifyQueueResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 通过管理路由查询账号下可见的工作空间离线推理任务，实际可见范围由工作空间和资源权限决定。 */
+func (c *JdaipClient) AdminDescribeOfflineInferences(request *jdaip.AdminDescribeOfflineInferencesRequest) (*jdaip.AdminDescribeOfflineInferencesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.AdminDescribeOfflineInferencesResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -2137,6 +2528,31 @@ func (c *JdaipClient) CreateCodeRepoConfig(request *jdaip.CreateCodeRepoConfigRe
     return jdResp, err
 }
 
+/* 按规格查询计费项信息。
+
+## 接口说明
+- 先取规格绑定的 `resourcePackFlavor`，再按该标识反查计费项配置。
+- 返回该计费项的标准计费项、抵扣计费项与计费名称；规格未关联计费项时 `billingName` 为空串、两个列表为空数组，`resourcePackFlavor` 原样返回。
+ */
+func (c *JdaipClient) DescribeFlavorBillingItems(request *jdaip.DescribeFlavorBillingItemsRequest) (*jdaip.DescribeFlavorBillingItemsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeFlavorBillingItemsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 暂停推理服务滚动更新 */
 func (c *JdaipClient) PauseRollout(request *jdaip.PauseRolloutRequest) (*jdaip.PauseRolloutResponse, error) {
     if request == nil {
@@ -2148,6 +2564,26 @@ func (c *JdaipClient) PauseRollout(request *jdaip.PauseRolloutRequest) (*jdaip.P
     }
 
     jdResp := &jdaip.PauseRolloutResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 修改任务名称、描述、可见性或归属人，至少传一项。 */
+func (c *JdaipClient) UpdateOfflineInference(request *jdaip.UpdateOfflineInferenceRequest) (*jdaip.UpdateOfflineInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.UpdateOfflineInferenceResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -2306,6 +2742,26 @@ func (c *JdaipClient) DescribeSafeBucket(request *jdaip.DescribeSafeBucketReques
     return jdResp, err
 }
 
+/* 按 ID 查询任务详情。 */
+func (c *JdaipClient) DescribeOfflineInference(request *jdaip.DescribeOfflineInferenceRequest) (*jdaip.DescribeOfflineInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeOfflineInferenceResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 管理员查询子账号下有权限的所有Notebook实例，支持跨工作空间查询。
 
 ## 接口说明
@@ -2334,6 +2790,26 @@ func (c *JdaipClient) AdminDescribeNotebooks(request *jdaip.AdminDescribeNoteboo
     }
 
     jdResp := &jdaip.AdminDescribeNotebooksResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询当前有权访问Pod的第三方调度诊断结果，按queueId和Pod UID定位。通过providerResult传递来源和完整原始内容，可包含第三方结论，不要求提供节点过滤、配额或排队位次明细，不重新执行调度或二次推断。缺失结果通过dataSources说明，由调用方决定是否需要其他信息。 */
+func (c *JdaipClient) DescribePodSchedulingDiagnosis(request *jdaip.DescribePodSchedulingDiagnosisRequest) (*jdaip.DescribePodSchedulingDiagnosisResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribePodSchedulingDiagnosisResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -2386,6 +2862,54 @@ func (c *JdaipClient) GetNotebookSshPublicKeys(request *jdaip.GetNotebookSshPubl
     }
 
     jdResp := &jdaip.GetNotebookSshPublicKeysResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 扩缩推理服务实例数。可选 scaleSms 分别控制手动扩容、缩容成功后是否向所有者发送短信；
+不传 scaleSms 或不传其中某一方向时，不修改已保存的对应配置。
+副本数与当前相同时，没有其它配置会拒绝；传了 scaleSms 等配置则只更新这些配置，不发起扩缩。
+多角色比较 roleSet.replica 以及请求中每个角色的 replica。
+手动缩容普通 Deployment 时可在 scaleSpec.preferredPodNames 中指定尽力优先删除的 Pod：
+仅运行中的普通 Deployment 缩容支持；名单不能包含空名或重复名，数量不得超过减少的副本数；
+开启自动/定时扩缩容或滚动更新期间不支持；任一活动 Pod 未同时满足 Running 和 Ready 时
+跳过全部优先标记并继续普通缩容。
+ */
+func (c *JdaipClient) ScaleInference(request *jdaip.ScaleInferenceRequest) (*jdaip.ScaleInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.ScaleInferenceResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询已登记且有权访问节点池的第三方创建诊断结果。第三方可能只提供结论性报告，接口通过providerResult传递来源和完整内容，不要求细分阶段或补充证据，不生成新的判断。未获取到结果通过dataSources说明；查无可访问资源时返回资源不存在或不可访问。 */
+func (c *JdaipClient) DescribeNodePoolCreationDiagnosis(request *jdaip.DescribeNodePoolCreationDiagnosisRequest) (*jdaip.DescribeNodePoolCreationDiagnosisResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeNodePoolCreationDiagnosisResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -2541,7 +3065,33 @@ func (c *JdaipClient) DescribeImage(request *jdaip.DescribeImageRequest) (*jdaip
     return jdResp, err
 }
 
-/* 发起推理服务滚动更新 */
+/* 根据templateId获取当前地域下可用的模板详情，用于模板展示与任务请求构建。
+返回基本信息、参数原文及关联选项展示信息，并将本次详情读取的模板config_version原样返回为configVersion，供任务抽屉使用。
+仅在模板内容实际变更时推进版本。description原样返回数据库保存的Markdown内容，前端直接渲染；本接口不创建任务，也不下载外部文档。
+模板不存在或当前不可用时返回NOT_FOUND。
+每个模板固定返回logoUrl，未填写时为空字符串（""），不省略也不返回null。
+每个模板固定返回字符串updateTime，表示模板最后更新时间；原样返回数据库update_time，格式为YYYY-MM-DD HH:mm:ss.ffffff，保留六位微秒，不省略也不返回null。 */
+func (c *JdaipClient) GetQuickStartTemplate(request *jdaip.GetQuickStartTemplateRequest) (*jdaip.GetQuickStartTemplateResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.GetQuickStartTemplateResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 发起推理服务滚动更新
+ */
 func (c *JdaipClient) RolloutInference(request *jdaip.RolloutInferenceRequest) (*jdaip.RolloutInferenceResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
@@ -2695,6 +3245,7 @@ func (c *JdaipClient) DeleteProfilingTask(request *jdaip.DeleteProfilingTaskRequ
 
 获取训练任务的完整配置信息和运行状态，包括基本信息、镜像配置、资源配置、存储配置、运行配置、Pod信息等。
 Batch 任务额外返回 `minAvailable` 和 `batchSummary`；混合成功/失败时状态为 `partial-success`。
+`result.jobDetailInfo.userNotifyConfig` 返回用户通知投递配置列表（event → channels 映射），支持 `JobCreateSuccess`（创建成功）、`JobCreateFailed`（创建失败），渠道当前仅支持 `sms`（短信通知）。
 
 ## 使用场景
 
@@ -2868,7 +3419,9 @@ func (c *JdaipClient) UpdateWorkspace(request *jdaip.UpdateWorkspaceRequest) (*j
     return jdResp, err
 }
 
-/* 获取推理服务详情 */
+/* 获取推理服务详情。
+runtime.idleResourceEnabled、runtime.tidalResourceEnabled 返回当前版本的资源使用开关，关闭时也返回 false。
+ */
 func (c *JdaipClient) DescribeInference(request *jdaip.DescribeInferenceRequest) (*jdaip.DescribeInferenceResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
@@ -2888,7 +3441,7 @@ func (c *JdaipClient) DescribeInference(request *jdaip.DescribeInferenceRequest)
     return jdResp, err
 }
 
-/* 删除指定推理服务的自动扩缩容规则，停止自动扩缩容功能 */
+/* 删除指定推理服务的自动扩缩容规则，停止自动扩缩容功能，并同步关闭潮汐资源预留 */
 func (c *JdaipClient) DeleteInferenceScale(request *jdaip.DeleteInferenceScaleRequest) (*jdaip.DeleteInferenceScaleResponse, error) {
     if request == nil {
         return nil, errors.New("Request object is nil. ")
@@ -2954,6 +3507,26 @@ func (c *JdaipClient) ChangePriority(request *jdaip.ChangePriorityRequest) (*jda
     }
 
     jdResp := &jdaip.ChangePriorityResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询节点已记录的状态及租户可见活动故障，返回故障定义中的原始处理建议，不生成健康结论或应用错误根因。不传Pod上下文时仅允许查询自有节点；同时传入podId和queueId时，仅查询该Pod登记使用显卡的匹配故障，不查询节点整体状态。Pod上下文需有访问权限且与nodeId关联一致，共享池不可据此查询其他显卡或租户故障；上下文参数必须成对提供，关联缺失通过dataSources说明，不匹配或无权限时返回错误。已恢复或关闭故障不返回，映射缺失不能扩大查询范围。 */
+func (c *JdaipClient) DescribeNodeRuntimeDiagnosis(request *jdaip.DescribeNodeRuntimeDiagnosisRequest) (*jdaip.DescribeNodeRuntimeDiagnosisResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeNodeRuntimeDiagnosisResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
@@ -3131,8 +3704,8 @@ func (c *JdaipClient) DescribeInstances(request *jdaip.DescribeInstancesRequest)
 
 ## 注意事项
 
-- 仅状态为 `completed` 且结果未过保留期的采集任务才允许转存，否则返回400
-- 接口会先做一次过期判定：`completed` 但已超保留期的任务会被就地流转为 `expired`，随后被上面的 `completed` 校验拦下。因此结果已过期的任务同样不允许转存
+- 仅状态为 `success` 且结果未过保留期的采集任务才允许转存，否则返回400
+- 接口会先做一次过期判定：`success` 但已超保留期的任务会被就地流转为 `expired`，随后被上面的 `success` 校验拦下。因此结果已过期的任务同样不允许转存
 - `pending`/`running`/`failed` 状态的任务不允许转存：前两者结果尚未生成或不完整，后者没有可用结果
 - 校验不通过时不会创建任何转存记录，也不会下发转存作业
 - 需确保目标OSS Bucket已存在且有写入权限
@@ -3331,6 +3904,26 @@ func (c *JdaipClient) AdminDescribeInferences(request *jdaip.AdminDescribeInfere
     return jdResp, err
 }
 
+/* 在工作空间中创建离线推理任务。各资源组须解析到同一真实队列。HPC 规格须指定逻辑可用区和物理集群。调试模式只启动调试环境，正式任务按 IO 配置运行。可选择公共模型或私有模型。 */
+func (c *JdaipClient) CreateOfflineInference(request *jdaip.CreateOfflineInferenceRequest) (*jdaip.CreateOfflineInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.CreateOfflineInferenceResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 查询指定实例的PID列表（用于性能分析任务创建前的PID选择）。
 
 返回指定实例内所有进程的PID、命令、用户和GPU PID信息，仅在 pid 模式下需要调用此接口。
@@ -3366,7 +3959,8 @@ func (c *JdaipClient) DescribeProfilingInstancePids(request *jdaip.DescribeProfi
 - **资源配置**：队列、GPU/CPU/内存、节点数量、可用区（公共资源池/共享资源池）
 - **存储配置**：OSS/CFS/JPFS 为外部共享存储（`storageSpaces`）；本地存储为顶层字段 `localStorage`（训练节点本地临时高速缓存，仅专属资源池，每个任务最多一个）
 - **数据与模型**：数据集、模型、代码仓库配置
-- **高级配置**：重启策略（仅异构节点池+PyTorch）、健康检测、公共池排队超时、容器特权模式（仅专属资源池整机 GPU）
+- **高级配置**：重启策略（仅异构节点池+PyTorch）、健康检测、公共池排队超时、容器特权模式（专属池按整机 GPU，公共池/共享池按规格标记）
+- **用户通知**：`jobParam.userNotifyConfig` 为可选的用户通知投递配置列表（event → channels 映射），支持 `JobCreateSuccess`（创建成功）、`JobCreateFailed`（创建失败），渠道当前仅支持 `sms`（短信通知）
 
 ## 创建流程
 
@@ -3385,7 +3979,8 @@ func (c *JdaipClient) DescribeProfilingInstancePids(request *jdaip.DescribeProfi
 - 共享资源池固定使用 `queueId=joybuilder-exclusive-queue`；用户必须已加入共享池且存在启用的 user queue
 - 共享资源池创建任务时 `taskPriority` 必填，取值范围 `1..9`；公共资源池不支持 `taskPriority`
 - `queuingTimeoutMinutes` 仅公共资源池和共享资源池生效，排队超时后任务自动回滚为创建失败
-- `privileged=true` 仅支持专属资源池整机 GPU 任务；`Ascend` 前缀型号要求单实例申请 16 卡，其他非空 GPU 型号要求单实例申请 8 卡；Ray 全部角色都必须满足
+- `privileged=true` 在专属资源池要求整机 GPU：`Ascend` 前缀型号单实例申请 16 卡，其他非空 GPU 型号 8 卡，Ray 全部角色都必须满足
+- 公共资源池/共享资源池忽略该入参，最终状态由规格的特权标记与承载集群范围决定（标记开启且集群为内场时开启），Ray 按角色独立裁定、各角色可以不同，任务级返回值表示任一角色开启即为 `true`
 - 本地存储（顶层字段 `localStorage`）仅支持专属资源池（接口会校验拒绝公共资源池），每个任务最多一个，数据随实例删除/销毁自动清除、不支持持久化，不可存放 checkpoint、模型权重等关键数据
 - 本地存储依赖队列节点已配置本地高速盘（目前主要是异构专属节点池具备该能力），接口暂不校验节点本地盘能力，若节点不满足条件，任务会调度失败并停留在排队/启动中，而非创建时直接报错
  */
@@ -3579,7 +4174,10 @@ func (c *JdaipClient) DescribeServices(request *jdaip.DescribeServicesRequest) (
 
 /* 创建导出模型任务。
 
-将指定训练任务产出的模型导出到用户指定的存储位置，支持指定模型格式和框架。
+将安全训练任务 `/output` 下的模型导出到用户指定的 OSS 位置。支持 `running`、`success`、
+`partial-success`、`failed` 和 `stopped` 状态；运行中的任务必须指定 `/output` 下的具体子目录。
+
+导出前会进行模型校验和存储空间检查。空间不足时，请扩容安全存储或清理无用文件后重试。
  */
 func (c *JdaipClient) CreateModelExport(request *jdaip.CreateModelExportRequest) (*jdaip.CreateModelExportResponse, error) {
     if request == nil {
@@ -3690,6 +4288,66 @@ func (c *JdaipClient) DeleteInference(request *jdaip.DeleteInferenceRequest) (*j
     }
 
     jdResp := &jdaip.DeleteInferenceResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询已登记且有权访问节点的第三方创建诊断结果，通过providerResult传递来源和完整原始内容，可包含第三方结论，不要求拆分订单或创建阶段，也不生成后续查询计划。缺失结果通过dataSources说明；不支持以订单ID代替节点ID。 */
+func (c *JdaipClient) DescribeNodeCreationDiagnosis(request *jdaip.DescribeNodeCreationDiagnosisRequest) (*jdaip.DescribeNodeCreationDiagnosisResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeNodeCreationDiagnosisResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 批量查询当前区域内已登记且有权访问的资源归属。Pod直接匹配、任务ID匹配及下级展开均只返回尚未删除的Pod，包含正在删除的Pod，不包含历史已删除Pod；仅有历史匹配时返回未匹配反馈。按ID、名称或任务ID精确匹配，默认先匹配ID，再匹配名称，Pod最后匹配任务ID。data统一返回归属和匹配状态，通过queryIndex关联输入；单条记录的归属属性按cluster、nodePool、node、queue、pod分组。任务ID可对应多个Pod，结果resourceType均为pod。无匹配或无权访问时返回exist=false反馈，不带资源子对象；taskId无匹配时请补充Pod信息或正确taskId。matchKind区分匹配方式，名称重名须确认。includeRelated=true时展开下级资源。输入最多10个，data最多50条，无分页，超限返回错误且不返回部分result。每条记录都有顶层accessScope，exist=false时为null；子对象或归属ID不代表对应诊断权限。 */
+func (c *JdaipClient) DescribeResourceAffiliations(request *jdaip.DescribeResourceAffiliationsRequest) (*jdaip.DescribeResourceAffiliationsResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.DescribeResourceAffiliationsResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 异步停止排队中、启动中、运行中或失败的任务，等待计算资源退出。任务记录和挂载 PVC 保留。开启交易的计费资源有在途操作时不允许停止；已停止的任务直接返回成功。 */
+func (c *JdaipClient) StopOfflineInference(request *jdaip.StopOfflineInferenceRequest) (*jdaip.StopOfflineInferenceResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &jdaip.StopOfflineInferenceResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))

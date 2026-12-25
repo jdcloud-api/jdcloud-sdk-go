@@ -52,7 +52,7 @@ type DatasetSpec struct {
   */
     DatasetVersion string `json:"datasetVersion"`
 
-    /* 数据集地址，数据集的实际存储路径。
+    /* **已废弃：** 数据集地址。仅`storageType=hostpath`时需传，其余类型由数据集版本接口返回覆盖，传入值被忽略。
 
 ## 各类型地址格式
 - cfs: `10.0.23.45:/dir-path` 或 `/dir-path`

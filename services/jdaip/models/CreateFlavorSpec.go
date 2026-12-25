@@ -37,6 +37,9 @@ type CreateFlavorSpec struct {
     /* 单卡显存大小，单位GB。 (Optional) */
     GpuMemoryGb float64 `json:"gpuMemoryGb"`
 
+    /* 存储大小GB。 (Optional) */
+    StorageGb float64 `json:"storageGb"`
+
     /* GPU设备名。 (Optional) */
     GpuDeviceName string `json:"gpuDeviceName"`
 
@@ -52,6 +55,12 @@ type CreateFlavorSpec struct {
     /* 是否允许公网访问。 (Optional) */
     AllowInternet bool `json:"allowInternet"`
 
+    /* 是否允许开启容器特权。 (Optional) */
+    EnablePrivileged bool `json:"enablePrivileged"`
+
     /* 调度标签列表。 (Optional) */
     SchedulerLabels []FlavorSchedulerLabel `json:"schedulerLabels"`
+
+    /* 资源包规格标识，规格与计费项通过该标识关联。未配置为空串。 (Optional) */
+    ResourcePackFlavor string `json:"resourcePackFlavor"`
 }

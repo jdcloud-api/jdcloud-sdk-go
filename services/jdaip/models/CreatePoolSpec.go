@@ -34,8 +34,8 @@ type CreatePoolSpec struct {
     /* 资源池类型。`public` 为公共资源池，`exclusive` 为专享公共池。  */
     PoolType string `json:"poolType"`
 
-    /* 资源池规格类型。  */
-    Category string `json:"category"`
+    /* 资源池包含的规格类型，至少一个。  */
+    Categories []string `json:"categories"`
 
     /* 资源池物理可用区列表。默认通过 Scale ListNode 查询已启用节点的逻辑 AZ，并结合 UC 映射转换为管理员已登记的物理 AZ；force=true 时可作为兜底值。 (Optional) */
     PoolAzs []string `json:"poolAzs"`

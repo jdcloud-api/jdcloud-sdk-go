@@ -34,17 +34,16 @@ type StartNotebookRequest struct {
     /* notebook ID  */
     NotebookId string `json:"notebookId"`
 
-    /* 更换资源配置。不需要更换时需要传null。
-限制条件:
-在公共资源池中的Notebook不允许变更资源配置，只能传null。
-在私有资源池中的Notebook不允许变更为公共资源池，但允许更换私有资源池中的其它队列。
+    /* **已废弃：** 更换资源配置。启动接口不再支持变更资源配置，请在停止状态下使用updateResourceProperties接口。
  (Optional) */
     WorkloadSpec *jdaip.WorkloadSpec `json:"workloadSpec"`
 
-    /* 只支持私有资源池中的Notebook可以更换公网访问配置，公共资源池可通过lbEnable=true开启公网访问。不需要更换时需要传null。 (Optional) */
+    /* **已废弃：** 更换公网访问配置。启动接口不再支持变更公网访问配置，请在停止状态下使用updateResourceProperties接口。
+ (Optional) */
     LbSpec *jdaip.LbSpec `json:"lbSpec"`
 
-    /* 是否移除公网访问配置。 (Optional) */
+    /* **已废弃：** 是否移除公网访问配置。启动接口不再支持移除公网访问配置，请在停止状态下使用updateResourceProperties接口。
+ (Optional) */
     RemoveLb *bool `json:"removeLb"`
 }
 
@@ -78,13 +77,12 @@ func NewStartNotebookRequest(
  * param regionId: 地域ID (Required)
  * param workspaceId: 工作空间ID (Required)
  * param notebookId: notebook ID (Required)
- * param workloadSpec: 更换资源配置。不需要更换时需要传null。
-限制条件:
-在公共资源池中的Notebook不允许变更资源配置，只能传null。
-在私有资源池中的Notebook不允许变更为公共资源池，但允许更换私有资源池中的其它队列。
+ * param workloadSpec: **已废弃：** 更换资源配置。启动接口不再支持变更资源配置，请在停止状态下使用updateResourceProperties接口。
  (Optional)
- * param lbSpec: 只支持私有资源池中的Notebook可以更换公网访问配置，公共资源池可通过lbEnable=true开启公网访问。不需要更换时需要传null。 (Optional)
- * param removeLb: 是否移除公网访问配置。 (Optional)
+ * param lbSpec: **已废弃：** 更换公网访问配置。启动接口不再支持变更公网访问配置，请在停止状态下使用updateResourceProperties接口。
+ (Optional)
+ * param removeLb: **已废弃：** 是否移除公网访问配置。启动接口不再支持移除公网访问配置，请在停止状态下使用updateResourceProperties接口。
+ (Optional)
  */
 func NewStartNotebookRequestWithAllParams(
     regionId string,
@@ -136,19 +134,18 @@ func (r *StartNotebookRequest) SetWorkspaceId(workspaceId string) {
 func (r *StartNotebookRequest) SetNotebookId(notebookId string) {
     r.NotebookId = notebookId
 }
-/* param workloadSpec: 更换资源配置。不需要更换时需要传null。
-限制条件:
-在公共资源池中的Notebook不允许变更资源配置，只能传null。
-在私有资源池中的Notebook不允许变更为公共资源池，但允许更换私有资源池中的其它队列。
+/* param workloadSpec: **已废弃：** 更换资源配置。启动接口不再支持变更资源配置，请在停止状态下使用updateResourceProperties接口。
 (Optional) */
 func (r *StartNotebookRequest) SetWorkloadSpec(workloadSpec *jdaip.WorkloadSpec) {
     r.WorkloadSpec = workloadSpec
 }
-/* param lbSpec: 只支持私有资源池中的Notebook可以更换公网访问配置，公共资源池可通过lbEnable=true开启公网访问。不需要更换时需要传null。(Optional) */
+/* param lbSpec: **已废弃：** 更换公网访问配置。启动接口不再支持变更公网访问配置，请在停止状态下使用updateResourceProperties接口。
+(Optional) */
 func (r *StartNotebookRequest) SetLbSpec(lbSpec *jdaip.LbSpec) {
     r.LbSpec = lbSpec
 }
-/* param removeLb: 是否移除公网访问配置。(Optional) */
+/* param removeLb: **已废弃：** 是否移除公网访问配置。启动接口不再支持移除公网访问配置，请在停止状态下使用updateResourceProperties接口。
+(Optional) */
 func (r *StartNotebookRequest) SetRemoveLb(removeLb bool) {
     r.RemoveLb = &removeLb
 }

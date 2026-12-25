@@ -37,6 +37,9 @@ type FlavorDetail struct {
     /* 单卡显存大小，单位GB。 (Optional) */
     GpuMemoryGb float64 `json:"gpuMemoryGb"`
 
+    /* 存储大小GB。 (Optional) */
+    StorageGb float64 `json:"storageGb"`
+
     /* GPU设备名。 (Optional) */
     GpuDeviceName string `json:"gpuDeviceName"`
 

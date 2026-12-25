@@ -73,7 +73,8 @@ type JobDetailInfoForJob struct {
     /* 是否为安全训练任务。 (Optional) */
     SecJob bool `json:"secJob"`
 
-    /* 是否支持导出模型。 (Optional) */
+    /* 是否支持模型导出。安全训练任务配置了 `/output` 且输出未被清理时返回 `true`。
+ (Optional) */
     SupportExportModel bool `json:"supportExportModel"`
 
     /* 持续时间，单位为秒。 (Optional) */
@@ -168,6 +169,9 @@ type JobDetailInfoForJob struct {
     /* 资源组名称。 (Optional) */
     ResourceGroupName string `json:"resourceGroupName"`
 
+    /* 训练任务关联的产品，未绑定时为空。 (Optional) */
+    Product ProductBinding `json:"product"`
+
     /* 用户自定义标签列表。 (Optional) */
     UserTags []JobTag `json:"userTags"`
 
@@ -205,4 +209,13 @@ type JobDetailInfoForJob struct {
 
     /* 更新时间。 (Optional) */
     UpdateTime string `json:"updateTime"`
+
+    /* 开始时间。 (Optional) */
+    StartTime string `json:"startTime"`
+
+    /* 结束时间。 (Optional) */
+    CompletionTime string `json:"completionTime"`
+
+    /* 用户通知投递配置列表（event → channels 映射） (Optional) */
+    UserNotifyConfig []DescribeJobUserNotifyConfig `json:"userNotifyConfig"`
 }

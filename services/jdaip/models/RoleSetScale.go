@@ -20,7 +20,7 @@ package models
 type RoleSetScale struct {
 
     /* 多角色部署副本数 (Optional) */
-    Replica int `json:"replica"`
+    Replica *int `json:"replica"`
 
     /* 角色扩缩容配置列表 (Optional) */
     RoleDeploys []RoleDeployScale `json:"roleDeploys"`

@@ -37,6 +37,9 @@ type UpdateFlavorSpec struct {
     /* 单卡显存大小，单位GB。 (Optional) */
     GpuMemoryGb float64 `json:"gpuMemoryGb"`
 
+    /* 存储大小GB。 (Optional) */
+    StorageGb float64 `json:"storageGb"`
+
     /* GPU设备名。 (Optional) */
     GpuDeviceName string `json:"gpuDeviceName"`
 
@@ -52,9 +55,15 @@ type UpdateFlavorSpec struct {
     /* 是否允许公网访问。 (Optional) */
     AllowInternet bool `json:"allowInternet"`
 
+    /* 是否允许开启容器特权。 (Optional) */
+    EnablePrivileged bool `json:"enablePrivileged"`
+
     /* 调度标签列表。传入时会按标签key与现有标签比较后同步。 (Optional) */
     SchedulerLabels []FlavorSchedulerLabel `json:"schedulerLabels"`
 
     /* 灰度pin变更列表。 (Optional) */
     GrayPins []FlavorGrayChange `json:"grayPins"`
+
+    /* 资源包规格标识，规格与计费项通过该标识关联。不传则不修改。 (Optional) */
+    ResourcePackFlavor string `json:"resourcePackFlavor"`
 }

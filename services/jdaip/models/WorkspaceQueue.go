@@ -32,6 +32,7 @@ type WorkspaceQueue struct {
 - finetune:精调实验
 - simulation:仿真任务
 - offlineTask:离线任务
+- offlineInference:离线推理
  (Optional) */
     QueueModules []string `json:"queueModules"`
 
@@ -40,4 +41,16 @@ type WorkspaceQueue struct {
 
     /* 队列可用成员，allUserSupported=false生效 (Optional) */
     QueueMemberPins []string `json:"queueMemberPins"`
+
+    /* 队列类型，可选值：private/public/sec-vm/security (Optional) */
+    QueueType string `json:"queueType"`
+
+    /* 规格分类，hpc表示gpu异构、gpu表示gpu云主机，公共池时不为空 (Optional) */
+    SpecCategory string `json:"specCategory"`
+
+    /* 逻辑可用区，公共池时不为空 (Optional) */
+    LogicAz string `json:"logicAz"`
+
+    /* 物理集群，公共池时不为空 (Optional) */
+    PhysicalCluster string `json:"physicalCluster"`
 }

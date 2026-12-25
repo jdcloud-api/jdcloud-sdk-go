@@ -113,4 +113,7 @@ type ModelVersionInfo struct {
 
     /* 模型资源归属权限，支持(public,private)。 (Optional) */
     Permission string `json:"permission"`
+
+    /* （JPFS）File-Set文件集ID。 (Optional) */
+    FilesetId string `json:"filesetId"`
 }
