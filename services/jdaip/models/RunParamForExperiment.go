@@ -129,4 +129,13 @@ key-value 键值对形式。
 用于资源分组管理和成本分摊。
  (Optional) */
     ResourceGroupId *string `json:"resourceGroupId"`
+
+    /* 模型精调运行关联的产品，可选。
+
+## 约束
+- 传入时仅 productId 必填，productName、bgbu 可选
+- 仅内部账号支持绑定产品
+- 产品名称和所属BG/BU以产品门户返回的规范值为准
+ (Optional) */
+    Product *ProductBindingForExperiment `json:"product"`
 }

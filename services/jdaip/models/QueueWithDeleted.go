@@ -58,6 +58,6 @@ type QueueWithDeleted struct {
     /* 删除时间，秒 (Optional) */
     DeleteTime int64 `json:"deleteTime"`
 
-    /* 资源队列名称 (Optional) */
+    /* 资源队列描述 (Optional) */
     Desc string `json:"desc"`
 }

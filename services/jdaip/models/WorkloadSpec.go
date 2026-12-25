@@ -22,10 +22,8 @@ type WorkloadSpec struct {
     /* 资源队列ID，决定Notebook运行在哪个资源池。
 
 ## 公共资源池
-- 队列ID固定为：`joybuilder-public-queue`
-- 使用平台共享资源，按量计费
-- 需要指定规格ID(flavorId)
-- 需要指定逻辑可用区编码(logicAzCode)
+- 传公共池子队列ID(`queue-`前缀的真实队列ID，GPU/异构公共池场景)：使用该子队列资源，按量计费，需要指定规格ID(flavorId)；此时逻辑可用区编码(logicAzCode)与物理集群名称(hpcClusterName)以队列详情为准，传入值会被覆盖
+- 或固定传：`joybuilder-public-queue`(CPU默认队列)：需要指定规格ID(flavorId)和逻辑可用区编码(logicAzCode)
 
 ## 专享资源池
 - 队列ID固定为：`joybuilder-exclusive-queue`
@@ -38,6 +36,9 @@ type WorkloadSpec struct {
 - 队列ID为用户工作空间中的私有队列ID
 - 使用用户专属资源，不计费
 - 需要指定CPU和内存，可选GPU
+
+## 取值校验
+- 仅接受`queue-`前缀的真实队列ID与两个逻辑队列字面量(`joybuilder-public-queue`/`joybuilder-exclusive-queue`)，其他取值返回参数错误
   */
     QueueId string `json:"queueId"`
 
@@ -112,6 +113,7 @@ type WorkloadSpec struct {
 
 ## 使用说明
 - 公共/专享资源池必填，私有资源池无需指定
+- 公共池子队列场景以队列详情为准，传入值会被覆盖
 - 可通过查询可用区列表接口获取可用区编码
 - 支持包含"random"关键字实现随机可用区调度
 
@@ -125,6 +127,7 @@ type WorkloadSpec struct {
 
 ## 使用说明
 - 仅公共/专享资源池有效，私有资源池无需指定
+- 公共池子队列场景以队列详情为准，传入值会被覆盖
  (Optional) */
     HpcClusterName *string `json:"hpcClusterName"`
 

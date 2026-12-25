@@ -155,4 +155,5 @@ type DescribeNodeResult struct {
     Pin string `json:"pin"`
     UnhealthReasons []jdaip.UnHealthReason `json:"unhealthReasons"`
     RealTimeResourceStatistics []jdaip.RealTimeResourceStatisticsItem `json:"realTimeResourceStatistics"`
+    HasSystemComponent bool `json:"hasSystemComponent"`
 }

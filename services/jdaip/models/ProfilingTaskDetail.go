@@ -56,4 +56,49 @@ type ProfilingTaskDetail struct {
 
     /* 监控完成时间。 (Optional) */
     FinishTime string `json:"finishTime"`
+
+    /* 集群聚合可视化结果的预签名下载URL，由前端自行拉取并渲染。
+
+**返回非空的前置条件：** 任务 `status` 为 `success`，且聚合产物确实存在于平台存储。
+
+**空串表示不可看，以下三种情况不作区分：** 聚合结果尚未就绪、采集结果已过期被回收、对象存储暂时不可用。前端据此决定可视化入口的显隐。
+
+**注意：** URL 有效期很短（取 `joyprofiler.download_expire_time`，默认60秒），每次调用详情接口都会重新签发，请勿缓存或持久化该URL。
+ (Optional) */
+    ClusterVisualizationUrl string `json:"clusterVisualizationUrl"`
+
+    /* AI 性能诊断状态。诊断由 `createAiAnalysis` 接口异步触发，本字段用于轮询进度。
+
+**可选值：**
+- 空串：未触发过诊断
+- `running`：诊断中
+- `success`：诊断已完成，结论见 `aiDiagnosis`
+- `failed`：诊断失败。此时 `aiDiagnosis` 仍保留上一次成功的结论（若有）供继续查看
+ (Optional) */
+    AiDiagnosisStatus string `json:"aiDiagnosisStatus"`
+
+    /* AI 性能诊断结果，以 JSON 对象直接内嵌返回（无需前端二次 parse）。
+
+**未触发诊断或从未成功产出结论时，该字段不出现在响应体中。**
+
+对象的顶层键包括：模型产出的 `summary`（一句话结论）、`findings`（现象-根因判断列表）、
+`recommendations`（调优建议列表）、`platformIssues`（平台侧问题）、`infoGaps`（信息缺口），
+以及服务端回显的 `paramVisibility`、`modelName`、`diagnosisTime`、`omittedInstances`、
+`strippedUrls`、`truncated`。
+
+**注意：** 结论正文的内部结构由模型侧产出并可能演进，此处不展开为固定 schema，请按 JSON 对象消费。
+ (Optional) */
+    AiDiagnosis interface{} `json:"aiDiagnosis"`
+
+    /* 产出本次诊断结论的模型名。 (Optional) */
+    AiDiagnosisModel string `json:"aiDiagnosisModel"`
+
+    /* 诊断完成时间（诊断成功或失败均会写入）。 (Optional) */
+    AiDiagnosisTime string `json:"aiDiagnosisTime"`
+
+    /* AI 诊断已执行次数，上限为 3。前端据此决定触发入口是否还可点击。
+
+**说明：** 只有诊断成功才计数，失败不消耗次数配额。
+ (Optional) */
+    AiAnalysisTimes int `json:"aiAnalysisTimes"`
 }

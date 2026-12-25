@@ -43,7 +43,7 @@ type DescribeProfilingTasksRequest struct {
     /* <b>filters 中支持使用以下关键字进行过滤</b>
 `profilingId`: 性能分析任务ID，模糊匹配，支持单个。
 `name`: 性能分析任务名称，模糊匹配，支持单个。
-`status`: 任务状态，精确匹配，支持多个，可选(pending/running/completed/failed/expired)。
+`status`: 任务状态，精确匹配，支持多个，可选(pending/running/success/failed/expired)。
 `targetType`: 监控目标类型，精确匹配，支持多个，可选(instance/pid)。
  (Optional) */
     Filters []jdaip.Filter `json:"filters"`
@@ -84,7 +84,7 @@ func NewDescribeProfilingTasksRequest(
  * param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `profilingId`: 性能分析任务ID，模糊匹配，支持单个。
 `name`: 性能分析任务名称，模糊匹配，支持单个。
-`status`: 任务状态，精确匹配，支持多个，可选(pending/running/completed/failed/expired)。
+`status`: 任务状态，精确匹配，支持多个，可选(pending/running/success/failed/expired)。
 `targetType`: 监控目标类型，精确匹配，支持多个，可选(instance/pid)。
  (Optional)
  */
@@ -149,7 +149,7 @@ func (r *DescribeProfilingTasksRequest) SetPageSize(pageSize int) {
 /* param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `profilingId`: 性能分析任务ID，模糊匹配，支持单个。
 `name`: 性能分析任务名称，模糊匹配，支持单个。
-`status`: 任务状态，精确匹配，支持多个，可选(pending/running/completed/failed/expired)。
+`status`: 任务状态，精确匹配，支持多个，可选(pending/running/success/failed/expired)。
 `targetType`: 监控目标类型，精确匹配，支持多个，可选(instance/pid)。
 (Optional) */
 func (r *DescribeProfilingTasksRequest) SetFilters(filters []jdaip.Filter) {

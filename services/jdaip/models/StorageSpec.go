@@ -115,6 +115,11 @@ type StorageSpec struct {
  (Optional) */
     MountTargetId *string `json:"mountTargetId"`
 
+    /* JPFS文件集(fileset)ID，可选。仅当存储类型为`jpfs`时生效；
+其他存储类型传入会被忽略。
+ (Optional) */
+    FilesetId *string `json:"filesetId"`
+
     /* 挂载点IP，仅对`storageType=cfs`生效。
 
 ## 使用场景

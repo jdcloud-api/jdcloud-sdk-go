@@ -129,4 +129,5 @@ type DescribeInferenceScaleResult struct {
     ScaleType string `json:"scaleType"`
     AutoScale jdaip.AutoScale `json:"autoScale"`
     CronScale []jdaip.CronScale `json:"cronScale"`
+    ResourceReservation jdaip.ResourceReservation `json:"resourceReservation"`
 }

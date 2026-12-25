@@ -20,8 +20,8 @@ package models
 type RoleDeployScale struct {
 
     /* 角色名称 (Optional) */
-    RoleName string `json:"roleName"`
+    RoleName *string `json:"roleName"`
 
     /* 角色副本数 (Optional) */
-    Replica int `json:"replica"`
+    Replica *int `json:"replica"`
 }

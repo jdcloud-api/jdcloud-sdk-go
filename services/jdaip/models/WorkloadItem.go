@@ -49,6 +49,12 @@ type WorkloadItem struct {
     /* pin (Optional) */
     Pin string `json:"pin"`
 
+    /* 实例所用节点池的租户Pin (Optional) */
+    Tenant_pin string `json:"tenant_pin"`
+
+    /* 当前用户是否可迁移该实例，实例pin与当前请求用户Pin相同时为true，否则为false (Optional) */
+    CanMigrate bool `json:"canMigrate"`
+
     /* 创建者 (Optional) */
     Creator string `json:"creator"`
 

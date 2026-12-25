@@ -55,4 +55,13 @@ type SimulationSpec struct {
     /* 创建资源时的节点亲和性配置，支持配置多个，每个元素之间是或者的关系。
  (Optional) */
     NodeAffinities []EsNodeAffinity `json:"nodeAffinities"`
+
+    /* 仿真资源关联的产品，可选。
+
+**约束：**
+- 传入时仅 productId 必填，productName、bgbu 为可选项且以产品门户返回值为准
+- 仅内部账号支持绑定产品
+- 产品名称和所属BG/BU以产品门户返回的规范值为准
+ (Optional) */
+    Product ProductBindingForSimulation `json:"product"`
 }

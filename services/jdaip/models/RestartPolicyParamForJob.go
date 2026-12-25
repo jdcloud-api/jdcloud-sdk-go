@@ -37,6 +37,7 @@ type RestartPolicyParamForJob struct {
 - `environment-failed`：算力健康检测不通过（如 GPU 驱动异常、CUDA 错误）
 - `task-hang`：任务卡住（如死锁、梯度爆炸导致长时间无响应）
 - `process-inspection-failed`：进程巡检失败（如进程僵死、资源泄露）
+- `task-evict`：资源被抢占或跨队列归还
 
 **默认值：** `["resource-failed"]`
 

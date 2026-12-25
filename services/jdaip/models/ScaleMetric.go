@@ -20,7 +20,7 @@ package models
 type ScaleMetric struct {
 
     /* 扩容阈值。tokenUsage 必须为 1-100 的整数；cpu/gpu/memory 为 1-100；
-waitingRequestCount、timeToFirstTokenP99、decodeTransferQueue 允许 >= 0 的小数
+waitingRequestCount、timeToFirstTokenP99、decodeTransferQueue、qps 允许 >= 0 的小数
  (Optional) */
     ScaleUp float64 `json:"scaleUp"`
 

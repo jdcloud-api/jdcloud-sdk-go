@@ -22,7 +22,8 @@ type NbWorkloadDetail struct {
     /* 资源队列ID，实例运行所在的资源队列。
 
 ## 公共资源池
-- 固定为：`joybuilder-public-queue`
+- 传`joybuilder-public-queue`创建时，固定返回`joybuilder-public-queue`
+- 传公共池子队列(`queue-`前缀)创建时，返回该子队列ID
 
 ## 专享资源池
 - 固定为：`joybuilder-exclusive-queue`

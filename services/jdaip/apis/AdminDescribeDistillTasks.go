@@ -19,6 +19,7 @@ package apis
 import (
     "github.com/jdcloud-api/jdcloud-sdk-go/core"
     jdaip "github.com/jdcloud-api/jdcloud-sdk-go/services/jdaip/models"
+    common "github.com/jdcloud-api/jdcloud-sdk-go/services/common/models"
 )
 
 type AdminDescribeDistillTasksRequest struct {
@@ -47,7 +48,7 @@ type AdminDescribeDistillTasksRequest struct {
 `taskId`: 蒸馏任务ID，精确匹配，支持多个。
 `taskState`: 蒸馏任务的状态，精确匹配，支持多个。
  (Optional) */
-    Filters []jdaip.Filter `json:"filters"`
+    Filters []common.Filter `json:"filters"`
 }
 
 /*
@@ -92,7 +93,7 @@ func NewAdminDescribeDistillTasksRequestWithAllParams(
     pageSize *int,
     userTags []jdaip.TagFilter,
     resourceGroupIds []string,
-    filters []jdaip.Filter,
+    filters []common.Filter,
 ) *AdminDescribeDistillTasksRequest {
 
     return &AdminDescribeDistillTasksRequest{
@@ -153,7 +154,7 @@ func (r *AdminDescribeDistillTasksRequest) SetResourceGroupIds(resourceGroupIds 
 `taskId`: 蒸馏任务ID，精确匹配，支持多个。
 `taskState`: 蒸馏任务的状态，精确匹配，支持多个。
 (Optional) */
-func (r *AdminDescribeDistillTasksRequest) SetFilters(filters []jdaip.Filter) {
+func (r *AdminDescribeDistillTasksRequest) SetFilters(filters []common.Filter) {
     r.Filters = filters
 }
 

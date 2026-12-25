@@ -37,13 +37,19 @@ type CreateJpfsBuyRequest struct {
     /* 文件系统规格  */
     Spec JpfsSpec `json:"spec"`
 
-    /* 计费周期单位  */
+    /* JPFS计费模式；postpaid_by_duration为按配置，prepaid_by_duration为包年包月；未传时按prepaid_by_duration处理 (Optional) */
+    ChargeType string `json:"chargeType"`
+
+    /* 按配置购买的自动转换参数；仅chargeType=postpaid_by_duration支持，未传或autoChange=CLOSE表示关闭 (Optional) */
+    BillingSpec JpfsBillingSpec `json:"billingSpec"`
+
+    /* 包年包月（chargeType=prepaid_by_duration）时必填；按配置（postpaid_by_duration）时不传 (Optional) */
     TimeUnit string `json:"timeUnit"`
 
-    /* 计费周期数量  */
+    /* 包年包月（chargeType=prepaid_by_duration）时必填且大于0；按配置（postpaid_by_duration）时不传或传0 (Optional) */
     TimeCount int `json:"timeCount"`
 
-    /* 是否自动续费 (Optional) */
+    /* 是否自动续费；按配置购买时必须为false (Optional) */
     AutoRenew bool `json:"autoRenew"`
 
     /* 计费配置项JSON字符串，原样传递给商业平台  */

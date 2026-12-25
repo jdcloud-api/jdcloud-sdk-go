@@ -22,19 +22,19 @@ type CreateNodeBuyRequest struct {
     /* 目标节点池ID  */
     NodePoolId string `json:"nodePoolId"`
 
-    /* 安全节点配置，其中config为商业平台商品名称（规格标识），购买时必填  */
+    /* 安全节点配置，其中config为商业平台商品名称（规格标识），chargeType支持pack/advance；advance仅支持sec-vm节点池  */
     NodeInfo Node `json:"nodeInfo"`
 
     /* 购买节点数量  */
     NodeCount int `json:"nodeCount"`
 
-    /* 计费周期单位  */
+    /* 包年包月（nodeInfo.chargeType=pack）时必填；按配置（advance）时不传 (Optional) */
     TimeUnit string `json:"timeUnit"`
 
-    /* 计费周期数量  */
+    /* 包年包月（nodeInfo.chargeType=pack）时必填且大于0；按配置（advance）时不传或传0 (Optional) */
     TimeCount int `json:"timeCount"`
 
-    /* 是否自动续费 (Optional) */
+    /* 是否自动续费；按配置购买时必须为false (Optional) */
     AutoRenew bool `json:"autoRenew"`
 
     /* 是否为边缘集群节点 (Optional) */

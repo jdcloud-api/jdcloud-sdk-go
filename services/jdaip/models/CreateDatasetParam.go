@@ -81,4 +81,7 @@ type CreateDatasetParam struct {
 
     /* 数据集资源归属权限，支持(public,private)，默认为public。（创建【新数据集】生效） (Optional) */
     Permission *string `json:"permission"`
+
+    /* （JPFS）File-Set文件集ID。 存储类型storageType=jpfs 且 挂载对象是Fileset时使用 (Optional) */
+    FilesetId *string `json:"filesetId"`
 }

@@ -31,6 +31,9 @@ type Service struct {
     /* 服务名称 (Optional) */
     Name string `json:"name"`
 
+    /* 服务描述 (Optional) */
+    SvcDescription string `json:"svcDescription"`
+
     /* 该服务中运行的版本数 (Optional) */
     Running int `json:"running"`
 
@@ -72,6 +75,9 @@ type Service struct {
 
     /* 服务关联产品所属BG/BU (Optional) */
     Bgbu string `json:"bgbu"`
+
+    /* 在线服务资源信息 (Optional) */
+    Resource ServiceResource `json:"resource"`
 
     /* 该服务中总版本数 (Optional) */
     Total int `json:"total"`

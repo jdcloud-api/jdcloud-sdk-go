@@ -16,6 +16,7 @@
 
 package models
 
+import charge "github.com/jdcloud-api/jdcloud-sdk-go/services/charge/models"
 
 type ServiceVersion struct {
 
@@ -31,17 +32,35 @@ type ServiceVersion struct {
     /* 服务部署方式 (Optional) */
     DeployType string `json:"deployType"`
 
+    /* 在线服务类型 (Optional) */
+    ServiceType string `json:"serviceType"`
+
+    /* 智能路由配置，仅智能路由服务返回 (Optional) */
+    SmartRouterConfig SmartRouterConfig `json:"smartRouterConfig"`
+
     /* 服务所有者展示名称 (Optional) */
     OwnerUser string `json:"ownerUser"`
 
     /* 服务所有者PIN (Optional) */
     OwnerUserPin string `json:"ownerUserPin"`
 
+    /* 服务描述，所有版本共享同一服务维度描述 (Optional) */
+    SvcDescription string `json:"svcDescription"`
+
     /* 推理服务版本，从1开始依次递增 (Optional) */
     Version int `json:"version"`
 
     /* 推理服务版本ID (Optional) */
     InferenceId string `json:"inferenceId"`
+
+    /* 地域ID (Optional) */
+    RegionId string `json:"regionId"`
+
+    /* 推理服务资源所在队列ID (Optional) */
+    QueueId string `json:"queueId"`
+
+    /* 推理服务限流阈值（QPS） (Optional) */
+    Qps int `json:"qps"`
 
     /* 版本状态 (Optional) */
     Status string `json:"status"`
@@ -62,17 +81,44 @@ type ServiceVersion struct {
     /* 当前异常Pod数量 (Optional) */
     FailedPods int `json:"failedPods"`
 
+    /* 资源在集群中的空闲状态，值为空表示空闲，in-use表示资源已被占用 (Optional) */
+    ResourceState string `json:"resourceState"`
+
+    /* 当前资源实例数量 (Optional) */
+    ResourceAmount int `json:"resourceAmount"`
+
     /* 版本期望实例数量 (Optional) */
     Replicas int `json:"replicas"`
 
     /* 当前版本流量占比 (Optional) */
     TrafficPercent int `json:"trafficPercent"`
 
-    /* 版本资源配置 (Optional) */
-    Resource ServiceVersionResource `json:"resource"`
+    /* 推理服务相关信息；版本列表不执行额外网关查询 (Optional) */
+    Service ServiceInfo `json:"service"`
+
+    /* 推理服务元数据 (Optional) */
+    Metadata Metadata `json:"metadata"`
+
+    /* 推理服务加载的模型信息；返回版本记录中已保存的数据 (Optional) */
+    Models []Model `json:"models"`
+
+    /* 推理服务挂载代码；返回版本记录中已保存的数据 (Optional) */
+    Codes []Code `json:"codes"`
+
+    /* 推理服务所需完整资源配置 (Optional) */
+    Resource Resource `json:"resource"`
+
+    /* 推理服务运行环境 (Optional) */
+    Runtime Runtime `json:"runtime"`
+
+    /* 计费信息；池化资源按版本资源ID批量查询返回 (Optional) */
+    Charge charge.Charge `json:"charge"`
 
     /* 多角色部署配置；多角色版本复用各角色的资源与Pod统计结构 (Optional) */
     RoleSet RoleSet `json:"roleSet"`
+
+    /* 当前绑定的滚动更新记录ID (Optional) */
+    CurrentRolloutId string `json:"currentRolloutId"`
 
     /* 版本创建者展示名称 (Optional) */
     CreateUser string `json:"createUser"`

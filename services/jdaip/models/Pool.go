@@ -25,6 +25,9 @@ type Pool struct {
     /* 集群所属范围。 (Optional) */
     ClusterType string `json:"clusterType"`
 
+    /* 所属集群的用户 pin。 (Optional) */
+    Pin string `json:"pin"`
+
     /* 资源池ID。 (Optional) */
     PoolId string `json:"poolId"`
 
@@ -37,8 +40,8 @@ type Pool struct {
     /* 资源池类型。`public` 为公共资源池，`exclusive` 为专享公共池。 (Optional) */
     PoolType string `json:"poolType"`
 
-    /* 资源池规格类型。 (Optional) */
-    Category string `json:"category"`
+    /* 资源池包含的规格类型，按字典序排列。 (Optional) */
+    Categories []string `json:"categories"`
 
     /* 资源池物理可用区列表。 (Optional) */
     PoolAzs []string `json:"poolAzs"`

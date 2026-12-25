@@ -73,7 +73,7 @@ type ResourceParamForJob struct {
 - 中等模型：2 ~ 4 核
 - 大模型训练：4 ~ 8 核
  (Optional) */
-    VcudaCore *float64 `json:"vcudaCore"`
+    VcudaCore *string `json:"vcudaCore"`
 
     /* CPU 大小，以毫核为单位。
 

@@ -62,7 +62,7 @@ type RoleResourceInfoForJob struct {
 
 **可选值：** `0.1`, `0.125`, `0.25`, `0.5`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `16`
  (Optional) */
-    VcudaCore *float64 `json:"vcudaCore"`
+    VcudaCore *string `json:"vcudaCore"`
 
     /* CPU 大小，单位：毫核。
 
@@ -90,4 +90,8 @@ type RoleResourceInfoForJob struct {
 **说明：** 仅异构(HPC)规格需要且必填，如 `A1`、`C1`
  (Optional) */
     HpcClusterName *string `json:"hpcClusterName"`
+
+    /* 该角色容器特权的最终生效值（只读，创建时传入无效）。公共池/共享池由该角色规格的特权标记与集群范围裁定。
+**专属资源池：**与任务级 `privileged` 一致。 (Optional) */
+    Privileged *bool `json:"privileged"`
 }

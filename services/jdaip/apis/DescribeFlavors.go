@@ -31,7 +31,7 @@ type DescribeFlavorsRequest struct {
     /* 可用区列表。中心随机为 `center_random`，边缘场景为逻辑可用区编码。 (Optional) */
     Zone []string `json:"zone"`
 
-    /* 规格类型。 (Optional) */
+    /* 规格类型。按资源池是否包含该类型过滤。 (Optional) */
     Category *string `json:"category"`
 
     /* 资源池类型。`public` 为公共资源池，`exclusive` 为专享公共池。  */
@@ -70,7 +70,7 @@ func NewDescribeFlavorsRequest(
 /*
  * param regionId: 地域ID。 (Required)
  * param zone: 可用区列表。中心随机为 `center_random`，边缘场景为逻辑可用区编码。 (Optional)
- * param category: 规格类型。 (Optional)
+ * param category: 规格类型。按资源池是否包含该类型过滤。 (Optional)
  * param poolType: 资源池类型。`public` 为公共资源池，`exclusive` 为专享公共池。 (Required)
  * param hpcClusterName: HPC物理集群名称，仅 `category=hpc` 时有效。 (Optional)
  * param dryRun: 为 `true` 时不调用库存接口，返回规格均标记为可售，用于测试验证和前端分类渲染。 (Optional)
@@ -121,7 +121,7 @@ func (r *DescribeFlavorsRequest) SetRegionId(regionId string) {
 func (r *DescribeFlavorsRequest) SetZone(zone []string) {
     r.Zone = zone
 }
-/* param category: 规格类型。(Optional) */
+/* param category: 规格类型。按资源池是否包含该类型过滤。(Optional) */
 func (r *DescribeFlavorsRequest) SetCategory(category string) {
     r.Category = &category
 }

@@ -27,6 +27,10 @@ type RolloutInferenceSpec struct {
 
     /* 运行时配置；当 rolloutId 为空时必填。
 支持通过 runtime.gracefulShutdown 配置优雅退出，仅适用于普通单机推理。
+新建滚动更新记录时，省略 runtime.warmup 则继承当前版本的预热开关，显式将 runtime.warmup.enabled 设为 false 可关闭预热。
+指定 rolloutId 时，沿用历史记录中的预热配置。
+支持通过 runtime.idleResourceEnabled、runtime.tidalResourceEnabled 修改当前版本的资源使用开关，允许同时开启。
+省略某个开关时保留当前版本的对应配置，显式 false 表示关闭；指定历史 rolloutId 时也按本次显式传入的开关更新，未传的开关保留当前配置。
 滚动更新不支持修改公网出口配置，不得传入 internetEgress。
  (Optional) */
     Runtime *Runtime `json:"runtime"`

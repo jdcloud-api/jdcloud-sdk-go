@@ -22,6 +22,9 @@ type Metadata struct {
     /* 推理服务的简单描述 (Optional) */
     Description *string `json:"description"`
 
+    /* 服务描述 (Optional) */
+    SvcDescription *string `json:"svcDescription"`
+
     /* 推理服务名字，多个版本名字相同  */
     Name string `json:"name"`
 

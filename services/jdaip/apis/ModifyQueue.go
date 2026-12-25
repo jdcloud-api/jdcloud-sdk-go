@@ -46,6 +46,15 @@ type ModifyQueueRequest struct {
     /* CPU和内存资源配额；type=gpu 或 type=cpu 时进入配额更新逻辑，服务端会按请求体传入内容组装下游配额更新请求 (Optional) */
     CpuQuota *jdaip.CpuQuota `json:"cpuQuota"`
 
+    /* 队列出队策略，traverse 表示遍历，fifo 表示先进先出 (Optional) */
+    DequeueStrategy *string `json:"dequeueStrategy"`
+
+    /* 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式 (Optional) */
+    IdleResourceSharingMode *string `json:"idleResourceSharingMode"`
+
+    /* 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度；不传表示不修改该开关 (Optional) */
+    DynamicDeserved *bool `json:"dynamicDeserved"`
+
     /* 是否开启任务优先级；type=gpu或type=cpu时可同步修改，不传表示不修改该策略 (Optional) */
     TaskPriority *bool `json:"taskPriority"`
 
@@ -87,6 +96,9 @@ func NewModifyQueueRequest(
  * param desc: 资源队列描述；type=base时使用 (Optional)
  * param gpuQuotas: GPU资源配额；type=gpu 或 type=cpu 时进入配额更新逻辑，服务端会按请求体传入内容组装下游配额更新请求 (Optional)
  * param cpuQuota: CPU和内存资源配额；type=gpu 或 type=cpu 时进入配额更新逻辑，服务端会按请求体传入内容组装下游配额更新请求 (Optional)
+ * param dequeueStrategy: 队列出队策略，traverse 表示遍历，fifo 表示先进先出 (Optional)
+ * param idleResourceSharingMode: 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式 (Optional)
+ * param dynamicDeserved: 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度；不传表示不修改该开关 (Optional)
  * param taskPriority: 是否开启任务优先级；type=gpu或type=cpu时可同步修改，不传表示不修改该策略 (Optional)
  * param taskPreempt: 是否开启任务抢占；type=gpu或type=cpu时可同步修改，不传表示不修改该策略。仅传 taskPreempt 时，服务端会同时开启任务优先级 (Optional)
  */
@@ -98,6 +110,9 @@ func NewModifyQueueRequestWithAllParams(
     desc *string,
     gpuQuotas []jdaip.GpuQuota,
     cpuQuota *jdaip.CpuQuota,
+    dequeueStrategy *string,
+    idleResourceSharingMode *string,
+    dynamicDeserved *bool,
     taskPriority *bool,
     taskPreempt *bool,
 ) *ModifyQueueRequest {
@@ -116,6 +131,9 @@ func NewModifyQueueRequestWithAllParams(
         Desc: desc,
         GpuQuotas: gpuQuotas,
         CpuQuota: cpuQuota,
+        DequeueStrategy: dequeueStrategy,
+        IdleResourceSharingMode: idleResourceSharingMode,
+        DynamicDeserved: dynamicDeserved,
         TaskPriority: taskPriority,
         TaskPreempt: taskPreempt,
     }
@@ -161,6 +179,18 @@ func (r *ModifyQueueRequest) SetGpuQuotas(gpuQuotas []jdaip.GpuQuota) {
 /* param cpuQuota: CPU和内存资源配额；type=gpu 或 type=cpu 时进入配额更新逻辑，服务端会按请求体传入内容组装下游配额更新请求(Optional) */
 func (r *ModifyQueueRequest) SetCpuQuota(cpuQuota *jdaip.CpuQuota) {
     r.CpuQuota = cpuQuota
+}
+/* param dequeueStrategy: 队列出队策略，traverse 表示遍历，fifo 表示先进先出(Optional) */
+func (r *ModifyQueueRequest) SetDequeueStrategy(dequeueStrategy string) {
+    r.DequeueStrategy = &dequeueStrategy
+}
+/* param idleResourceSharingMode: 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式(Optional) */
+func (r *ModifyQueueRequest) SetIdleResourceSharingMode(idleResourceSharingMode string) {
+    r.IdleResourceSharingMode = &idleResourceSharingMode
+}
+/* param dynamicDeserved: 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度；不传表示不修改该开关(Optional) */
+func (r *ModifyQueueRequest) SetDynamicDeserved(dynamicDeserved bool) {
+    r.DynamicDeserved = &dynamicDeserved
 }
 /* param taskPriority: 是否开启任务优先级；type=gpu或type=cpu时可同步修改，不传表示不修改该策略(Optional) */
 func (r *ModifyQueueRequest) SetTaskPriority(taskPriority bool) {

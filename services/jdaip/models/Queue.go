@@ -19,6 +19,45 @@ package models
 
 type Queue struct {
 
+    /* 规格类型，hpc表示GPU异构，vm表示GPU云主机；创建公共池队列必填，更新时不可改变 (Optional) */
+    SpecType string `json:"specType"`
+
+    /* 可用区编码。创建公共池根队列时必填；创建子队列时可省略并继承父级，显式传入须与父级一致。普通、安全队列可省略。详情和列表返回保存值，历史未设置时省略；更新接口不支持修改。 (Optional) */
+    Az string `json:"az"`
+
+    /* HPC公共队列绑定的物理集群ID。 (Optional) */
+    HpcCluster string `json:"hpcCluster"`
+
+    /* 物理集群名称。 (Optional) */
+    HpcClusterName string `json:"hpcClusterName"`
+
+    /* 公共池直接父队列ID；创建根时省略，创建子队列时指定，不支持空字符串；更新不可换父；根或仅获共享的叶子响应省略 (Optional) */
+    ParentQueueId string `json:"parentQueueId"`
+
+    /* 仅响应，所属根队列ID；仅获共享的叶子不返回 (Optional) */
+    RootQueueId string `json:"rootQueueId"`
+
+    /* 仅响应，节点在原树中的层级，从 1 开始。平铺列表、按 ID 或按父级查询均保留原层级。 (Optional) */
+    Level int `json:"level"`
+
+    /* 仅响应，是否为公共池根；仅获共享的叶子不暴露根身份 (Optional) */
+    IsRoot bool `json:"isRoot"`
+
+    /* 仅响应，是否为叶子，即不存在未删除的子队列；只有叶子可投递任务 (Optional) */
+    IsLeaf bool `json:"isLeaf"`
+
+    /* 仅响应，是否存在未删除的直接子队列；仅获共享的叶子不暴露树结构 (Optional) */
+    HasChildren bool `json:"hasChildren"`
+
+    /* 仅在 /queue:list 的公共池队列中返回。true 表示当前队列已绑定工作空间，false 表示确认未绑定。查询失败或无权确认时省略。 (Optional) */
+    HasWorkspaceBinding bool `json:"hasWorkspaceBinding"`
+
+    /* 仅在 /queue:list 的公共池队列中返回。true 表示当前队列有当前或排队任务，false 表示确认没有这两类任务。已确认绑定工作空间或任务查询失败时省略。 (Optional) */
+    HasActiveTasks bool `json:"hasActiveTasks"`
+
+    /* 仅响应，子队列数组。树状列表展开可见子树，叶子和独立队列返回空数组。平铺列表的每条记录均返回空数组。 (Optional) */
+    Children []QueueChild `json:"children"`
+
     /* 仅用于响应，创建和更新请求不应传入。owned表示拥有，managed表示管理，shared表示被授权共享；不代表写操作权限。共享响应仅返回基础信息，私有字段不返回。 (Optional) */
     AccessRelation string `json:"accessRelation"`
 
@@ -40,7 +79,10 @@ type Queue struct {
     /* GPU资源配额信息 (Optional) */
     GpuQuotas []GpuQuota `json:"gpuQuotas"`
 
-    /* CPU资源配额信息 (Optional) */
+    /* 是否禁用常规配额（CPU 和内存）。创建和更新配额时为可选参数，仅作用于本次请求；true 优先于 cpuQuota。查询时始终返回，true 表示当前未配置常规配额。 (Optional) */
+    DisableNormal bool `json:"disableNormal"`
+
+    /* CPU 和内存的常规配额。查询时仅在 disableNormal 为 false 时返回。 (Optional) */
     CpuQuota CpuQuota `json:"cpuQuota"`
 
     /* 队列状态，
@@ -63,6 +105,15 @@ type Queue struct {
     /* 是否高优 (Optional) */
     Priority bool `json:"priority"`
 
+    /* 队列出队策略，traverse 表示遍历，fifo 表示先进先出 (Optional) */
+    DequeueStrategy string `json:"dequeueStrategy"`
+
+    /* 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式 (Optional) */
+    IdleResourceSharingMode string `json:"idleResourceSharingMode"`
+
+    /* 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度 (Optional) */
+    DynamicDeserved bool `json:"dynamicDeserved"`
+
     /* 是否开启任务优先级 (Optional) */
     TaskPriority bool `json:"taskPriority"`
 
@@ -72,10 +123,10 @@ type Queue struct {
     /* 创建时间，秒 (Optional) */
     CreateTime int64 `json:"createTime"`
 
-    /* 资源队列名称 (Optional) */
+    /* 资源队列描述 (Optional) */
     Desc string `json:"desc"`
 
-    /* 废弃，参考nodePoolInfo.poolType，队列类型，common：普通队列；security：安全队列 (Optional) */
+    /* 队列类型，common：普通队列；security：安全队列；public：公共池队列。管理账号在 common 入口可查看自己的公共池队列，未传时不按类型筛选。 (Optional) */
     QueueType string `json:"queueType"`
 
     /* 计费模式，创建时确定不可修改

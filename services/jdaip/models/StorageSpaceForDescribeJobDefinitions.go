@@ -32,7 +32,10 @@ type StorageSpaceForDescribeJobDefinitions struct {
  (Optional) */
     Readonly bool `json:"readonly"`
 
-    /* 源路径，指定要挂载的源目录。
+    /* 已保存的有效源路径。
+
+回显已保存的原始源路径配置，JPFS `filesetId` 非空时同样保留本字段，表示文件集根内的子目录。
+空路径及 `/` 表示对应卷根；不是下游解析出的文件集实际目录。
  (Optional) */
     SourcePath string `json:"sourcePath"`
 

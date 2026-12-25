@@ -137,4 +137,8 @@ type RunListInfoForExperiment struct {
     /* 更新时间。
  (Optional) */
     UpdateTime string `json:"updateTime"`
+
+    /* 模型精调运行关联的产品，未绑定时为空。
+ (Optional) */
+    Product ProductBindingForExperiment `json:"product"`
 }

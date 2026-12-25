@@ -22,6 +22,14 @@ type RoleDeploy struct {
     /* 角色名称（prefill/decode/router/custom） (Optional) */
     RoleName *string `json:"roleName"`
 
+    /* 当前角色业务容器的特权配置。
+公共池、共享池的 Prefill/Decode 分别由各自规格的 enablePrivileged 决定，
+忽略客户端传值，不继承顶层 runtime.privilege。
+专属池由客户端显式选择，未传或 false 表示关闭。
+查询返回已保存的最终生效配置。
+ (Optional) */
+    Privilege *bool `json:"privilege"`
+
     /* 角色副本数 (Optional) */
     Replica *int `json:"replica"`
 

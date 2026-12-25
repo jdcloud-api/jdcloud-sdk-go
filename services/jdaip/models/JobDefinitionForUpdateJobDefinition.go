@@ -19,6 +19,10 @@ package models
 
 type JobDefinitionForUpdateJobDefinition struct {
 
+    /* 更新绑定的产品；不支持解绑。
+ (Optional) */
+    Product ProductBindingForUpdateJobDefinition `json:"product"`
+
     /* 任务定义的名称。
 
 **命名规则：**

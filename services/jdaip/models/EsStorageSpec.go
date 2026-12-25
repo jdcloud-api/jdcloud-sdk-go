@@ -43,6 +43,11 @@ type EsStorageSpec struct {
  (Optional) */
     MountTargetId string `json:"mountTargetId"`
 
+    /* JPFS文件集(fileset)ID，可选。仅当存储类型为`jpfs`时生效；
+其他存储类型传入会被忽略。
+ (Optional) */
+    FilesetId string `json:"filesetId"`
+
     /* 挂载点IP。仅当存储类型为`cfs`时生效，用于指定CFS的挂载点IP地址。
  (Optional) */
     Host string `json:"host"`

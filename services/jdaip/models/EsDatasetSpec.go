@@ -22,7 +22,8 @@ type EsDatasetSpec struct {
     /* 来源，支持(public,self)。  */
     Source string `json:"source"`
 
-    /* 存储类型，支持三种类型cfs、oss、jpfs。  */
+    /* 存储类型，支持三种类型cfs、oss、jpfs。
+  */
     StorageType string `json:"storageType"`
 
     /* 数据集ID。  */
@@ -34,7 +35,7 @@ type EsDatasetSpec struct {
     /* 数据集版本。  */
     DatasetVersion string `json:"datasetVersion"`
 
-    /* 数据集地址。
+    /* **已废弃：** 数据集地址。仅`storageType=hostpath`时需传，其余类型由数据集版本接口返回覆盖，传入值被忽略。
 `cfs` 类型参数示例(10.0.23.45:/dir-path或/dir-path)。
 `oss` 类型参数示例(oss://bucket.s3.cn-north-1.jdcloud-oss.com/object-path)。
 `jpfs` 类型参数示例(fs-xxxxxxxxxx:/dir-path或fs-xxxxx:fsmt-yyyyy:/dir-path或/dir-path)。
@@ -44,6 +45,10 @@ type EsDatasetSpec struct {
     /* 挂载点ID。仅当存储类型为`jpfs`时生效，用于指定JPFS的挂载点ID。
  (Optional) */
     MountTargetId string `json:"mountTargetId"`
+
+    /* JPFS文件集(fileset)ID。仅当存储类型为`jpfs`时有值，仅响应回显，请求传入无效。
+ (Optional) */
+    FilesetId string `json:"filesetId"`
 
     /* 挂载点IP。仅当存储类型为`cfs`时生效，用于指定CFS的挂载点IP地址。
  (Optional) */

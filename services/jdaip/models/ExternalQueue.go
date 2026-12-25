@@ -63,6 +63,15 @@ type ExternalQueue struct {
     /* 是否高优 (Optional) */
     Priority bool `json:"priority"`
 
+    /* 队列出队策略，traverse 表示遍历，fifo 表示先进先出 (Optional) */
+    DequeueStrategy string `json:"dequeueStrategy"`
+
+    /* 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式 (Optional) */
+    IdleResourceSharingMode string `json:"idleResourceSharingMode"`
+
+    /* 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度 (Optional) */
+    DynamicDeserved bool `json:"dynamicDeserved"`
+
     /* 是否开启任务优先级 (Optional) */
     TaskPriority bool `json:"taskPriority"`
 

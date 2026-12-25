@@ -92,6 +92,21 @@ type NotebookPod struct {
  (Optional) */
     Message string `json:"message"`
 
+    /* 节点IP，Pod所在宿主机的IP地址。
+
+## 使用说明
+- 私有池、安全池返回实际节点IP
+- 用于定位Pod所在的物理节点
+ (Optional) */
+    NodeIp string `json:"nodeIp"`
+
+    /* 创建时间，Pod的创建时间。
+
+## 格式示例
+- 2023-06-01 12:22:56
+ (Optional) */
+    CreateTime string `json:"createTime"`
+
     /* 就绪时间，Pod进入Ready状态的时间。
 
 ## 格式示例

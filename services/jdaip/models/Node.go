@@ -28,7 +28,7 @@ type Node struct {
     /* 节点类型，vm为云主机节点，hpc为物理集群节点 (Optional) */
     NodeType string `json:"nodeType"`
 
-    /* 计费方式，pack：包年包月；advance：预付费 (Optional) */
+    /* 计费方式，pack：包年包月；advance：按配置 (Optional) */
     ChargeType string `json:"chargeType"`
 
     /* 节点名称 (Optional) */
@@ -135,4 +135,7 @@ type Node struct {
 
     /* 资源组名称 (Optional) */
     ResourceGroupName string `json:"resourceGroupName"`
+
+    /* 节点上是否存在系统组件 (Optional) */
+    HasSystemComponent bool `json:"hasSystemComponent"`
 }

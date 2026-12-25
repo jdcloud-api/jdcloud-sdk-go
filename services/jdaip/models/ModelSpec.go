@@ -52,7 +52,7 @@ type ModelSpec struct {
   */
     ModelVersion string `json:"modelVersion"`
 
-    /* 模型地址，模型的实际存储路径。
+    /* **已废弃：** 模型地址。仅`storageType=hostpath`时需传，其余类型由模型版本接口返回覆盖，传入值被忽略。
 
 ## 各类型地址格式
 - cfs: `10.0.23.45:/dir-path` 或 `/dir-path`

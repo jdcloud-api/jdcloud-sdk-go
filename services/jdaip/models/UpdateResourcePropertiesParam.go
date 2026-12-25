@@ -50,9 +50,19 @@ type UpdateResourcePropertiesParam struct {
 
     /* 工作负载资源配置，用于更新计算资源。
 
+## 更新语义（整套覆盖）
+- 传null表示不修改资源配置；一旦传入则按整套覆盖处理，无部分更新
+- queueId：必传
+- 私有资源池：cpuM、memoryMiB必传，deviceModel/vcudaCore按需传
+- 公共/专享资源池：flavorId、logicAzCode必传；cpuM/memoryMiB/deviceModel/vcudaCore由规格决定，用户传值不生效
+- 公共池子队列场景下，仅flavorId必传
+
 ## 更新限制
-- 公共/专享资源池不允许变更资源配置
-- 私有资源池允许更换队列和资源配置
+- 安全队列(`security`/`sec-vm`)中的Notebook不允许变更资源属性(整个接口均被拒绝)
+- 不允许将资源配置变更为安全队列(`security`/`sec-vm`)
+- 公共组(public公共池/exclusive专享池)内部：可更换队列与规格
+- 私有资源池(private)内部：可更换队列与资源配置
+- 公共组与私有资源池之间不允许互改
  (Optional) */
     WorkloadSpec *WorkloadSpec `json:"workloadSpec"`
 
@@ -146,4 +156,14 @@ type UpdateResourcePropertiesParam struct {
   - 公共队列：不支持设置。
  (Optional) */
     TaskPriority *int `json:"taskPriority"`
+
+    /* 关联产品，可选。用于绑定或换绑产品。
+
+## 说明
+- 需在 Notebook 停止状态下修改
+- 传 null 表示不修改产品归属
+- 只认 productId，productName/bgbu 以产品门户返回值为准
+- 不支持传空值解绑
+ (Optional) */
+    Product *ProductBindingForNotebook `json:"product"`
 }

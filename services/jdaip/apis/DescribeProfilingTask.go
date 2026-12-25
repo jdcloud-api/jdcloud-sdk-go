@@ -37,6 +37,9 @@ type DescribeProfilingTaskRequest struct {
     /* 性能分析任务ID  */
     ProfilingId string `json:"profilingId"`
 
+    /* 是否对实例列表分页；不传或为false时返回全部实例，`pageNumber`、`pageSize` 不生效。 (Optional) */
+    NeedPage *bool `json:"needPage"`
+
     /* 页码；默认为1。 (Optional) */
     PageNumber *int `json:"pageNumber"`
 
@@ -47,6 +50,8 @@ type DescribeProfilingTaskRequest struct {
 `instanceName`: 实例名称，模糊匹配，支持单个。
 `nodeName`: 所属节点名称，模糊匹配，支持单个。
 `collectStatus`: 采集状态，精确匹配，支持多个，可选(pending/collecting/success/failed)。
+`ip`: 实例 IP（Pod IP），精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
+`nodeIp`: 节点 IP，精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
  (Optional) */
     Filters []jdaip.Filter `json:"filters"`
 }
@@ -85,12 +90,15 @@ func NewDescribeProfilingTaskRequest(
  * param workspaceId: 工作空间ID (Required)
  * param jobId: 训练任务ID (Required)
  * param profilingId: 性能分析任务ID (Required)
+ * param needPage: 是否对实例列表分页；不传或为false时返回全部实例，`pageNumber`、`pageSize` 不生效。 (Optional)
  * param pageNumber: 页码；默认为1。 (Optional)
  * param pageSize: 分页大小；默认为20；取值范围[1, 100]。 (Optional)
  * param filters: <b>filters 中支持使用以下关键字进行过滤</b>
 `instanceName`: 实例名称，模糊匹配，支持单个。
 `nodeName`: 所属节点名称，模糊匹配，支持单个。
 `collectStatus`: 采集状态，精确匹配，支持多个，可选(pending/collecting/success/failed)。
+`ip`: 实例 IP（Pod IP），精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
+`nodeIp`: 节点 IP，精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
  (Optional)
  */
 func NewDescribeProfilingTaskRequestWithAllParams(
@@ -98,6 +106,7 @@ func NewDescribeProfilingTaskRequestWithAllParams(
     workspaceId string,
     jobId string,
     profilingId string,
+    needPage *bool,
     pageNumber *int,
     pageSize *int,
     filters []jdaip.Filter,
@@ -114,6 +123,7 @@ func NewDescribeProfilingTaskRequestWithAllParams(
         WorkspaceId: workspaceId,
         JobId: jobId,
         ProfilingId: profilingId,
+        NeedPage: needPage,
         PageNumber: pageNumber,
         PageSize: pageSize,
         Filters: filters,
@@ -149,6 +159,10 @@ func (r *DescribeProfilingTaskRequest) SetJobId(jobId string) {
 func (r *DescribeProfilingTaskRequest) SetProfilingId(profilingId string) {
     r.ProfilingId = profilingId
 }
+/* param needPage: 是否对实例列表分页；不传或为false时返回全部实例，`pageNumber`、`pageSize` 不生效。(Optional) */
+func (r *DescribeProfilingTaskRequest) SetNeedPage(needPage bool) {
+    r.NeedPage = &needPage
+}
 /* param pageNumber: 页码；默认为1。(Optional) */
 func (r *DescribeProfilingTaskRequest) SetPageNumber(pageNumber int) {
     r.PageNumber = &pageNumber
@@ -161,6 +175,8 @@ func (r *DescribeProfilingTaskRequest) SetPageSize(pageSize int) {
 `instanceName`: 实例名称，模糊匹配，支持单个。
 `nodeName`: 所属节点名称，模糊匹配，支持单个。
 `collectStatus`: 采集状态，精确匹配，支持多个，可选(pending/collecting/success/failed)。
+`ip`: 实例 IP（Pod IP），精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
+`nodeIp`: 节点 IP，精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
 (Optional) */
 func (r *DescribeProfilingTaskRequest) SetFilters(filters []jdaip.Filter) {
     r.Filters = filters

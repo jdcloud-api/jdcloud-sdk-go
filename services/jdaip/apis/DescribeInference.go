@@ -147,4 +147,5 @@ type DescribeInferenceResult struct {
     SchedulePriority jdaip.SchedulePriority `json:"schedulePriority"`
     ResourceGroupInfo jdaip.ResourceGroupInfo `json:"resourceGroupInfo"`
     RolloutInfo jdaip.RolloutInfo `json:"rolloutInfo"`
+    ScaleSms jdaip.ScaleSmsStatus `json:"scaleSms"`
 }

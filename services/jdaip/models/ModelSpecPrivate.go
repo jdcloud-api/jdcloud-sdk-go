@@ -70,4 +70,7 @@ type ModelSpecPrivate struct {
 
     /* 模型资源归属权限（创建【新模型】生效），支持(public,private)，默认为public。 (Optional) */
     Permission *string `json:"permission"`
+
+    /* （JPFS）File-Set文件集ID。 存储类型storageType=jpfs 且 挂载对象是Fileset时使用 (Optional) */
+    FilesetId *string `json:"filesetId"`
 }

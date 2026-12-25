@@ -217,4 +217,16 @@ type NotebookSpec struct {
 - 便于按资源组进行权限管理和成本核算
  (Optional) */
     ResourceGroupId *string `json:"resourceGroupId"`
+
+    /* 用户通知投递配置列表（event → channels 映射） (Optional) */
+    UserNotifyConfig []CreateNotebookUserNotifyConfig `json:"userNotifyConfig"`
+
+    /* Notebook实例关联的产品，可选。
+
+**约束：**
+- 传入时仅 productId 必填，productName、bgbu 为可选项且以产品门户返回值为准
+- 仅内部账号支持绑定产品
+- 产品名称和所属BG/BU以产品门户返回的规范值为准
+ (Optional) */
+    Product *ProductBindingForNotebook `json:"product"`
 }

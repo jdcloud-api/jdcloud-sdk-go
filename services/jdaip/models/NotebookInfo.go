@@ -233,4 +233,7 @@ type NotebookInfo struct {
     /* 任务调度优先级，数值越大，优先级越高。
  (Optional) */
     TaskPriority int `json:"taskPriority"`
+
+    /* Notebook实例关联的产品，未绑定时为空。 (Optional) */
+    Product ProductBindingForNotebook `json:"product"`
 }

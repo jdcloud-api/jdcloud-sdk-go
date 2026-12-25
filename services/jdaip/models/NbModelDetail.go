@@ -80,6 +80,10 @@ type NbModelDetail struct {
  (Optional) */
     MountTargetId string `json:"mountTargetId"`
 
+    /* JPFS文件集(fileset)ID，仅`storageType=jpfs`时有值。
+ (Optional) */
+    FilesetId string `json:"filesetId"`
+
     /* 挂载点IP，仅对`storageType=cfs`生效。
 
 ## 使用场景

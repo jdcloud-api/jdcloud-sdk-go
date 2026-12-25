@@ -81,4 +81,9 @@ type InferenceData struct {
 
     /* 资源组信息 (Optional) */
     ResourceGroupInfo ResourceGroupInfo `json:"resourceGroupInfo"`
+
+    /* 该推理当前的手动扩缩容短信开关。两个字段都会返回；
+false 表示该方向成功后发送，true 表示不发送。未配置过时都是 false
+ (Optional) */
+    ScaleSms ScaleSmsStatus `json:"scaleSms"`
 }

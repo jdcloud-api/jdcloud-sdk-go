@@ -19,6 +19,14 @@ package models
 
 type Runtime struct {
 
+    /* 是否开启当前推理服务版本的闲时资源策略，创建时未传或 false 表示关闭，历史版本未配置时按 false 处理。
+ (Optional) */
+    IdleResourceEnabled *bool `json:"idleResourceEnabled"`
+
+    /* 是否允许当前推理服务版本使用潮汐资源，创建时未传或 false 表示关闭，历史版本未配置时按 false 处理。
+ (Optional) */
+    TidalResourceEnabled *bool `json:"tidalResourceEnabled"`
+
     /* 命令行及参数 （如：python3 start.py --port 8080  或者 python3 start.py --port=8080)  */
     Command string `json:"command"`
 
@@ -81,6 +89,9 @@ type Runtime struct {
 
     /* 优雅退出配置，仅支持普通单机推理 (Optional) */
     GracefulShutdown *GracefulShutdown `json:"gracefulShutdown"`
+
+    /* 当前推理服务版本的模型预热配置 (Optional) */
+    Warmup *WarmupSpec `json:"warmup"`
 
     /* 自定义服务端口列表 (Optional) */
     CustomServices []CustomService `json:"customServices"`

@@ -37,6 +37,9 @@ type AdminFlavor struct {
     /* 单卡显存大小，单位GB。 (Optional) */
     GpuMemoryGb float64 `json:"gpuMemoryGb"`
 
+    /* 存储大小GB。 (Optional) */
+    StorageGb float64 `json:"storageGb"`
+
     /* GPU设备名。 (Optional) */
     GpuDeviceName string `json:"gpuDeviceName"`
 
@@ -52,9 +55,27 @@ type AdminFlavor struct {
     /* 是否允许公网访问。 (Optional) */
     AllowInternet bool `json:"allowInternet"`
 
+    /* 是否允许开启容器特权。 (Optional) */
+    EnablePrivileged bool `json:"enablePrivileged"`
+
     /* 调度标签列表。 (Optional) */
     SchedulerLabels []FlavorSchedulerLabel `json:"schedulerLabels"`
 
     /* 灰度可见pin列表。 (Optional) */
     GrayPins []string `json:"grayPins"`
+
+    /* 计费名称（计费维度）。未配置为空串。 (Optional) */
+    BillingName string `json:"billingName"`
+
+    /* 资源包名称，来自关联的计费项配置。未配置为空串。 (Optional) */
+    ResourcePackName string `json:"resourcePackName"`
+
+    /* 资源包规格标识，规格与计费项通过该标识关联。未配置为空串。 (Optional) */
+    ResourcePackFlavor string `json:"resourcePackFlavor"`
+
+    /* 标准计费项列表，无关联计费项时为 null。 (Optional) */
+    NormBilling []string `json:"normBilling"`
+
+    /* 抵扣计费项列表，无关联计费项时为 null。 (Optional) */
+    DeductBilling []string `json:"deductBilling"`
 }

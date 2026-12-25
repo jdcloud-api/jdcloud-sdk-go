@@ -108,4 +108,7 @@ type ExternalNode struct {
 
     /*  (Optional) */
     RealTimeResourceStatistics []RealTimeResourceStatisticsItem `json:"realTimeResourceStatistics"`
+
+    /* 节点上是否存在系统组件 (Optional) */
+    HasSystemComponent bool `json:"hasSystemComponent"`
 }

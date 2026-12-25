@@ -114,4 +114,7 @@ type SimulationDetail struct {
 
     /* 数据集配置。 (Optional) */
     Datasets []EsDatasetSpec `json:"datasets"`
+
+    /* 仿真资源关联的产品，未绑定时为空。 (Optional) */
+    Product ProductBindingForSimulation `json:"product"`
 }

@@ -49,4 +49,14 @@ type UpdateSimulationSpec struct {
 传null表示不修改此字段。
  (Optional) */
     NodeAffinities []EsNodeAffinity `json:"nodeAffinities"`
+
+    /* 关联产品，可选。用于绑定或换绑产品。
+
+## 说明
+- 需在仿真资源停止状态下修改
+- 传 null 表示不修改产品归属
+- 只认 productId，productName/bgbu 以产品门户返回值为准
+- 不支持传空值解绑
+ (Optional) */
+    Product ProductBindingForSimulation `json:"product"`
 }
