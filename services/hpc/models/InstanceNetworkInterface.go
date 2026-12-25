@@ -31,8 +31,14 @@ type InstanceNetworkInterface struct {
     /* 子网ID。 (Optional) */
     SubnetId string `json:"subnetId"`
 
-    /* 指定分配的网段掩码长度, 支持24-28位掩码长度，不能与secondaryIpCount同时指定，不支持抢占重分配。 (Optional) */
+    /* 主网卡secondary cidr网段信息。 (Optional) */
+    SecondaryCidrs []string `json:"secondaryCidrs"`
+
+    /* 指定分配的网段掩码长度, 支持24-28位掩码长度，不支持抢占重分配。该参数依赖子网的预分配网段。 (Optional) */
     SecondaryIpMaskLen int `json:"secondaryIpMaskLen"`
+
+    /* 网关信息。 (Optional) */
+    Gateway string `json:"gateway"`
 
     /* 网卡主IP配置。 (Optional) */
     PrimaryIp NetworkInterfacePrivateIp `json:"primaryIp"`

@@ -49,6 +49,9 @@ type InstanceType struct {
     /* RDMA配置，针对HPC类型的实例规格有效。 (Optional) */
     Rdma Rdma `json:"rdma"`
 
+    /* RDMA相关详细信息。 (Optional) */
+    RdmaInfos []RdmaInfo `json:"rdmaInfos"`
+
     /* 实例规格代数。 (Optional) */
     Generation int `json:"generation"`
 

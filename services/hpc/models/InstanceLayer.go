@@ -39,4 +39,7 @@ type InstanceLayer struct {
 
     /* 实例规格 (Optional) */
     InstanceType string `json:"instanceType"`
+
+    /* cidr mask (Optional) */
+    CidrMask int `json:"cidrMask"`
 }
