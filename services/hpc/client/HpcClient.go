@@ -40,7 +40,7 @@ func NewHpcClient(credential *core.Credential) *HpcClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "hpc",
-            Revision:    "4.4.20",
+            Revision:    "4.5.24",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
@@ -401,6 +401,28 @@ func (c *HpcClient) CreateWebTerminalSession(request *hpc.CreateWebTerminalSessi
     return jdResp, err
 }
 
+/* 批量查询实例的当前任务进度。重复的实例ID只查询一次。
+未找到的实例在对应结果中返回 `lookupStatus=NOT_FOUND`。
+ */
+func (c *HpcClient) DescribeInstanceTaskProgresses(request *hpc.DescribeInstanceTaskProgressesRequest) (*hpc.DescribeInstanceTaskProgressesResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &hpc.DescribeInstanceTaskProgressesResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
 /* 将密钥对绑定到指定实例。支持批量绑定，已绑定其他密钥对的实例会被跳过。
  */
 func (c *HpcClient) AttachKeypair(request *hpc.AttachKeypairRequest) (*hpc.AttachKeypairResponse, error) {
@@ -504,6 +526,27 @@ func (c *HpcClient) DeleteDiagnosticTask(request *hpc.DeleteDiagnosticTaskReques
     }
 
     jdResp := &hpc.DeleteDiagnosticTaskResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 为指定实例的主网卡新增多个辅助 CIDR 网段。
+ */
+func (c *HpcClient) CreateSecondaryCidr(request *hpc.CreateSecondaryCidrRequest) (*hpc.CreateSecondaryCidrResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &hpc.CreateSecondaryCidrResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
