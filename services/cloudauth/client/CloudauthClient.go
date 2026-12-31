@@ -40,7 +40,7 @@ func NewCloudauthClient(credential *core.Credential) *CloudauthClient {
             Credential:  *credential,
             Config:      *config,
             ServiceName: "cloudauth",
-            Revision:    "1.0.19",
+            Revision:    "1.0.20",
             Logger:      core.NewDefaultLogger(core.LogInfo),
         }}
 }
@@ -168,6 +168,26 @@ func (c *CloudauthClient) PersonalMobile(request *cloudauth.PersonalMobileReques
     }
 
     jdResp := &cloudauth.PersonalMobileResponse{}
+    err = json.Unmarshal(resp, jdResp)
+    if err != nil {
+        c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
+        return nil, err
+    }
+
+    return jdResp, err
+}
+
+/* 查询所有支持的银行(新版, 天威接口文档5.2.9.3) */
+func (c *CloudauthClient) QueryBankListNew(request *cloudauth.QueryBankListNewRequest) (*cloudauth.QueryBankListNewResponse, error) {
+    if request == nil {
+        return nil, errors.New("Request object is nil. ")
+    }
+    resp, err := c.Send(request, c.ServiceName)
+    if err != nil {
+        return nil, err
+    }
+
+    jdResp := &cloudauth.QueryBankListNewResponse{}
     err = json.Unmarshal(resp, jdResp)
     if err != nil {
         c.Logger.Log(core.LogError, "Unmarshal json failed, resp: %s", string(resp))
